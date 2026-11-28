@@ -7,272 +7,324 @@
 <meta name="description" content="High-fidelity interactive prototype of Transit, a carpooling app for verified university students in the UAE (ISTE 260, Group 5).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* ---------- Page (outside the phone) ---------- */
 :root{
-  --page-bg:#E9EEEC; --page-fg:#1B2421; --page-muted:#5B6A65;
-  --panel-bg:#FFFFFF; --panel-line:#D5DDDA; --panel-btn:#F2F5F4;
+  --page-bg:#E3EBE8; --page-fg:#14201C; --page-muted:#5B6A65;
+  --panel-bg:#FFFFFF; --panel-line:#D2DCD8; --panel-btn:#F1F5F3; --page-glow:rgba(14,107,92,.14);
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --page-bg:#101614; --page-fg:#E6ECEA; --page-muted:#9AA9A4;
-    --panel-bg:#18201D; --panel-line:#2B3632; --panel-btn:#222C29;
+    --page-bg:#0C1311; --page-fg:#E6ECEA; --page-muted:#9AA9A4;
+    --panel-bg:#151E1B; --panel-line:#26322E; --panel-btn:#1E2926; --page-glow:rgba(20,184,166,.10); color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --page-bg:#101614; --page-fg:#E6ECEA; --page-muted:#9AA9A4;
-  --panel-bg:#18201D; --panel-line:#2B3632; --panel-btn:#222C29;
+  --page-bg:#0C1311; --page-fg:#E6ECEA; --page-muted:#9AA9A4;
+  --panel-bg:#151E1B; --panel-line:#26322E; --panel-btn:#1E2926; --page-glow:rgba(20,184,166,.10); color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{background:var(--page-bg);color:var(--page-fg);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(900px 600px at 50% 40%, var(--page-glow), transparent 70%), var(--page-bg);color:var(--page-fg);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 .stage{min-height:100%;display:flex;gap:32px;align-items:center;justify-content:center;padding:24px 16px}
 
-/* Demo panel - NOT part of the app design */
-.demo{width:260px;background:var(--panel-bg);border:1px solid var(--panel-line);border-radius:14px;padding:16px;font-size:13px;align-self:center}
+/* Presenter panel - NOT part of the app design */
+.demo{width:260px;background:var(--panel-bg);border:1px solid var(--panel-line);border-radius:16px;padding:16px;font-size:13px;align-self:center}
 @media (min-width:1060px){.demo{position:fixed;right:max(24px, env(safe-area-inset-right, 0px));top:50%;transform:translateY(-50%);max-height:calc(100vh - 48px);overflow-y:auto}}
 @media (min-width:721px) and (max-width:1059px){.stage{gap:72px}}
-.demo h2{font-size:14px;margin:0 0 2px}
 .demo p{color:var(--page-muted);margin:0 0 12px;line-height:1.4}
 .demo h3{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--page-muted);margin:14px 0 6px}
 .demo .row{display:flex;flex-wrap:wrap;gap:6px}
 .demo button{font:inherit;font-size:12px;background:var(--panel-btn);color:var(--page-fg);border:1px solid var(--panel-line);border-radius:8px;padding:6px 9px;cursor:pointer}
-.demo button:hover{border-color:#0E7C66}
-.demo button.on{background:#0E7C66;color:#fff;border-color:#0E7C66}
-.demo summary{cursor:pointer;font-weight:600}
+.demo button:hover{border-color:#0E6B5C}
+.demo button.on{background:#0E6B5C;color:#fff;border-color:#0E6B5C}
+.demo summary{cursor:pointer;font-weight:700}
 
 /* ---------- Phone ---------- */
-.phone{position:relative;width:390px;height:844px;border-radius:52px;background:#0B0F0E;padding:11px;box-shadow:0 30px 60px rgba(0,0,0,.25);flex:none}
+.phone{position:relative;width:390px;height:844px;border-radius:54px;background:#0A0F0E;padding:11px;box-shadow:0 40px 80px rgba(6,47,41,.28),0 0 0 2px #1d2725 inset;flex:none}
 .screen{
-  /* App design tokens (the app itself is a light UI) */
-  --primary:#0E7C66; --primary-d:#0A6352; --primary-50:#E6F4F0; --primary-100:#CBE9E0;
-  --ink:#14201C; --ink-2:#4A5A55; --ink-3:#9AA6A2;
-  --line:#E3E9E7; --bg:#F4F7F6; --card:#FFFFFF;
+  /* App design tokens. Layout: banded hero screens + soft cards + floating dark tab bar. */
+  --brand:#0E6B5C; --brand-d:#0A5246; --brand-900:#062F29; --brand-50:#E4F3EF; --brand-100:#C5E5DC;
+  --sun:#FF7A45; --sun-d:#C2410C; --sun-50:#FFF0E8;
+  --ink:#0F1F1C; --ink-2:#4B5D58; --ink-3:#9AA6A2;
+  --line:#E3EAE7; --bg:#EEF3F1; --card:#FFFFFF; --field:#F7FAF9;
   --amber:#9A6200; --amber-bg:#FFF3D6; --green:#13753A; --green-bg:#E3F5E9;
-  --blue:#1D4ED8; --blue-bg:#E7EDFF; --red:#C62828; --red-bg:#FDECEC; --grey-bg:#EEF1F0;
-  position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:var(--bg);color:var(--ink);
+  --blue:#1D4ED8; --blue-bg:#E7EDFF; --red:#C62828; --red-bg:#FDECEC; --grey-bg:#EDF1EF;
+  --display:"Bricolage Grotesque", Inter, system-ui, sans-serif;
+  --sh1:0 1px 2px rgba(6,47,41,.05),0 6px 18px rgba(6,47,41,.07);
+  --sh2:0 14px 36px rgba(6,47,41,.18);
+  position:relative;width:100%;height:100%;border-radius:43px;overflow:hidden;background:var(--bg);color:var(--ink);
   display:flex;flex-direction:column;font-size:15px;line-height:1.4
 }
-.statusbar{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 32px;font-size:14px;font-weight:600;background:inherit;z-index:3}
+.statusbar{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 32px;font-size:14px;font-weight:600;background:var(--bg);z-index:3;transition:background .2s,color .2s}
+.screen.dark-top .statusbar{background:#062F29;color:#fff}
+.screen.map-top .statusbar{background:#E1EAE6}
 .statusbar .sb-r{display:flex;gap:6px;align-items:center}
-.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:118px;height:32px;border-radius:20px;background:#0B0F0E;z-index:10}
-.content{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:118px;height:32px;border-radius:20px;background:#0A0F0E;z-index:10}
+.content{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;position:relative}
 .content::-webkit-scrollbar{display:none}
+.content.has-tab{padding-bottom:100px}
 .pad{padding:0 20px}
 
-/* typography */
-h1{font-size:26px;line-height:1.2;margin:0;font-weight:800;letter-spacing:-.02em}
-h2{font-size:18px;margin:0;font-weight:700;letter-spacing:-.01em}
-h3{font-size:15px;margin:0;font-weight:700}
+/* type */
+h1{font-family:var(--display);font-size:30px;line-height:1.08;margin:0;font-weight:800;letter-spacing:-.02em}
+h2{font-family:var(--display);font-size:21px;line-height:1.15;margin:0;font-weight:700;letter-spacing:-.01em}
+h3{font-family:var(--display);font-size:17px;margin:0;font-weight:700}
 .muted{color:var(--ink-2)}
 .cap{font-size:11px;color:var(--ink-3)}
 .small{font-size:13px}
-.label{font-size:12px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.05em;margin:22px 0 8px}
-
+.label{font-size:11.5px;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.07em;margin:24px 0 10px}
 .ic{flex:none;vertical-align:middle}
-.ic.fill{fill:currentColor}
 
-/* header */
-.hdr{display:flex;align-items:center;gap:8px;padding:6px 12px 10px;min-height:52px;background:var(--bg);position:sticky;top:0;z-index:2}
-.hdr h2{flex:1}
-.iconbtn{width:40px;height:40px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center;color:var(--ink);cursor:pointer;position:relative}
-.iconbtn:active{background:var(--grey-bg)}
-.badge-dot{position:absolute;top:7px;right:7px;min-width:17px;height:17px;border-radius:9px;background:var(--red);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px;border:2px solid var(--bg)}
+/* band (hero header) */
+.band{position:relative;background:linear-gradient(180deg,#062F29 0%,#0A4A40 62%,#0E6B5C 100%);color:#fff;padding:2px 20px 64px;overflow:hidden}
+.band .art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.band > :not(.art){position:relative;z-index:1}
+.band .muted{color:rgba(255,255,255,.72)}
+.lift{margin-top:-44px;position:relative;z-index:2}
+.glass{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.2)!important;color:#fff!important;backdrop-filter:blur(8px)}
+
+/* header (light screens) */
+.hdr{display:flex;align-items:center;gap:12px;padding:6px 16px 14px;min-height:56px;position:sticky;top:0;z-index:4;background:var(--bg)}
+.hdr h2{flex:1;font-size:21px}
+.iconbtn{width:42px;height:42px;border-radius:14px;border:0;background:transparent;display:grid;place-items:center;color:var(--ink);cursor:pointer;position:relative;flex:none}
+.iconbtn.boxed{background:var(--card);box-shadow:var(--sh1)}
+.iconbtn:active{transform:scale(.96)}
+.badge-dot{position:absolute;top:6px;right:6px;min-width:17px;height:17px;border-radius:9px;background:var(--sun);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;padding:0 4px;border:2px solid #0A4A40}
 
 /* buttons */
-.btn{font:inherit;font-weight:700;font-size:16px;border:0;border-radius:14px;height:52px;padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;transition:transform .08s,background .15s}
+.btn{font:inherit;font-weight:700;font-size:16px;border:0;border-radius:18px;height:54px;padding:0 20px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;transition:transform .08s,box-shadow .15s,background .15s}
 .btn:active{transform:scale(.98)}
-.btn-primary{background:var(--primary);color:#fff;box-shadow:0 2px 0 var(--primary-d)}
-.btn-primary:disabled{background:#B9C6C2;box-shadow:none;cursor:not-allowed}
-.btn-secondary{background:var(--card);color:var(--primary);border:1.5px solid var(--primary-100)}
-.btn-ghost{background:transparent;color:var(--primary);height:44px}
-.btn-danger{background:var(--red);color:#fff}
-.btn-sm{height:40px;font-size:14px;border-radius:11px}
-.link{background:none;border:0;padding:0;font:inherit;color:var(--primary);font-weight:600;cursor:pointer}
+.btn-primary{background:linear-gradient(180deg,#13806E 0%,#0E6B5C 100%);color:#fff;box-shadow:0 8px 18px rgba(14,107,92,.32),inset 0 1px 0 rgba(255,255,255,.18)}
+.btn-primary:disabled{background:#C3CFCB;box-shadow:none;cursor:not-allowed;color:#F4F7F6}
+.btn-secondary{background:var(--card);color:var(--brand-d);box-shadow:var(--sh1),inset 0 0 0 1.5px var(--brand-100)}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-danger{background:var(--red);color:#fff;box-shadow:0 8px 18px rgba(198,40,40,.25)}
+.btn-sm{height:44px;font-size:14px;border-radius:14px}
+.link{background:none;border:0;padding:0;font:inherit;color:var(--brand);font-weight:700;cursor:pointer}
 .link-red{color:var(--red)}
 
 /* form */
-.field{margin-bottom:14px}
-.field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
-.input{width:100%;height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;font:inherit;color:var(--ink);outline:none}
-.input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-50)}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:7px;color:var(--ink)}
+.input{width:100%;height:52px;border:1.5px solid var(--line);border-radius:15px;background:var(--field);padding:0 15px;font:inherit;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s,background .15s}
+.input:focus{border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-50);background:#fff}
 .input-wrap{position:relative}
 .input-wrap .iconbtn{position:absolute;right:5px;top:5px}
 .input[disabled]{background:var(--grey-bg);color:var(--ink-2)}
-select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%234A5A55' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:40px}
-.help{font-size:12px;color:var(--ink-2);margin-top:6px;display:flex;gap:6px;align-items:flex-start}
+select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%234B5D58' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:42px}
+.help{font-size:12px;color:var(--ink-2);margin-top:7px;display:flex;gap:6px;align-items:flex-start}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer;user-select:none}
-.check input{width:20px;height:20px;accent-color:var(--primary);margin:0;flex:none}
+.check input{width:20px;height:20px;accent-color:var(--brand);margin:0;flex:none}
 
 /* segmented */
-.seg{display:flex;background:var(--grey-bg);border-radius:14px;padding:4px;gap:4px}
-.seg button{flex:1;height:42px;border:0;border-radius:11px;background:transparent;font:inherit;font-weight:600;color:var(--ink-2);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
-.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg{display:flex;background:var(--grey-bg);border-radius:16px;padding:4px;gap:4px}
+.seg button{flex:1;height:42px;border:0;border-radius:12px;background:transparent;font:inherit;font-weight:600;font-size:14px;color:var(--ink-2);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:background .15s,color .15s}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgba(6,47,41,.12)}
+.seg.on-dark{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.14)}
+.seg.on-dark button{color:rgba(255,255,255,.78)}
+.seg.on-dark button.on{background:#fff;color:var(--ink)}
 
 /* chips */
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 20px;margin:0 -20px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 20px 4px;margin:0 -20px}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;height:36px;padding:0 13px;border-radius:18px;border:1.5px solid var(--line);background:var(--card);font:inherit;font-size:13px;font-weight:600;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
-.chip.on{background:var(--primary-50);border-color:var(--primary);color:var(--primary-d)}
-.chip.clear{border-style:dashed}
-.daychip{flex:none;width:58px;height:62px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:var(--ink-2)}
-.daychip b{font-size:18px;color:var(--ink)}
-.daychip span{font-size:11px;font-weight:600;text-transform:uppercase}
-.daychip.on{background:var(--primary);border-color:var(--primary);color:#E0F2EC}
+.chip{flex:none;height:38px;padding:0 14px;border-radius:19px;border:1.5px solid var(--line);background:var(--card);font:inherit;font-size:13px;font-weight:600;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip.clear{border-style:dashed;background:transparent}
+.daychip{flex:none;width:60px;height:72px;border-radius:18px;border:0;background:var(--card);box-shadow:var(--sh1);font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;color:var(--ink-2);position:relative}
+.daychip b{font-family:var(--display);font-size:22px;color:var(--ink);line-height:1.1}
+.daychip span{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.daychip i{width:5px;height:5px;border-radius:50%;background:var(--brand);margin-top:3px}
+.daychip i.none{background:transparent}
+.daychip.on{background:linear-gradient(180deg,#13806E,#0A5246);color:#CDEBE3;box-shadow:0 8px 18px rgba(14,107,92,.3)}
 .daychip.on b{color:#fff}
-/* weekday chips in forms (seeded issue: low contrast selected state) */
+.daychip.on i{background:var(--sun)}
+/* weekday chips in forms (kept: low-contrast selected state, see heuristic evaluation) */
 .wk{display:flex;gap:6px}
-.wk button{flex:1;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font:inherit;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer}
-.wk button.on{background:#EEF3F1;border-color:#D3DEDA;color:var(--ink)}
+.wk button{flex:1;height:42px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font:inherit;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer}
+.wk button.on{background:#EEF3F1;border-color:#D6E0DC;color:var(--ink)}
 
-/* status pills (Bertin: hue = nominal category) */
-.pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap}
+/* status pills (hue = nominal category) */
+.pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;font-size:12px;font-weight:700;white-space:nowrap}
 .pill i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
 .p-pending{background:var(--amber-bg);color:var(--amber)}
 .p-confirmed{background:var(--green-bg);color:var(--green)}
 .p-live{background:var(--blue-bg);color:var(--blue)}
 .p-cancel{background:var(--red-bg);color:var(--red)}
 .p-done{background:var(--grey-bg);color:var(--ink-2)}
+.pill.on-dark{background:rgba(255,255,255,.14);color:#fff}
 
 /* cards */
-.card{background:var(--card);border-radius:18px;padding:16px;border:1px solid var(--line)}
+.card{background:var(--card);border-radius:22px;padding:16px;box-shadow:var(--sh1);border:0}
 .card + .card{margin-top:12px}
-.ride{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:border-color .15s,transform .08s}
+.ride{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:transform .1s,box-shadow .15s}
+.ride:hover{box-shadow:0 2px 4px rgba(6,47,41,.06),0 14px 30px rgba(6,47,41,.12)}
 .ride:active{transform:scale(.99)}
-.ride:hover{border-color:var(--primary-100)}
-.ride.full{cursor:not-allowed;background:repeating-linear-gradient(135deg,#FAFBFB 0 8px,#F0F3F2 8px 16px);color:var(--ink-2)}
-.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;flex:none}
-.av.lg{width:76px;height:76px;font-size:26px}
-.av.sm{width:36px;height:36px;font-size:13px}
+.ride.full{cursor:not-allowed;background:repeating-linear-gradient(135deg,#FAFCFB 0 9px,#EFF3F1 9px 18px);color:var(--ink-2);box-shadow:none;border:1.5px dashed #D6E0DC}
+.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:var(--display);font-weight:700;font-size:16px;flex:none;box-shadow:0 0 0 3px #fff,0 4px 10px rgba(6,47,41,.18)}
+.av.lg{width:88px;height:88px;font-size:30px;box-shadow:0 0 0 4px rgba(255,255,255,.9),0 10px 24px rgba(0,0,0,.25)}
+.av.md{width:64px;height:64px;font-size:22px}
+.av.sm{width:38px;height:38px;font-size:13px;box-shadow:0 0 0 2px #fff}
 .row{display:flex;align-items:center;gap:12px}
 .between{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .grow{flex:1;min-width:0}
-.name{font-weight:700;display:flex;align-items:center;gap:5px}
-.vbadge{color:var(--primary)}
+.name{font-weight:700;display:flex;align-items:center;gap:5px;font-size:15.5px}
+.vbadge{color:var(--brand);display:inline-flex}
 .meta{font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-.star{color:#E8A317}
-.price{white-space:nowrap;font-size:22px;font-weight:800;letter-spacing:-.02em;text-align:right;line-height:1}
-.price small{display:block;font-size:11px;font-weight:600;color:var(--ink-2);margin-top:3px;letter-spacing:0}
-.timeline{display:flex;align-items:center;gap:10px;margin:14px 0 10px}
-.timeline .t{font-weight:700;font-size:17px}
-.timeline .line{flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--ink-3) 0 6px,transparent 6px 10px);position:relative}
-.timeline .line::before,.timeline .line::after{content:"";position:absolute;top:-4px;width:10px;height:10px;border-radius:50%;border:2px solid var(--primary);background:var(--card)}
-.timeline .line::before{left:-4px}.timeline .line::after{right:-4px;background:var(--primary)}
-.foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;color:var(--ink-2)}
+.star{color:#F2A007}
+.price{font-family:var(--display);font-size:28px;font-weight:800;letter-spacing:-.02em;text-align:right;line-height:1;white-space:nowrap}
+.price .cur{font-size:13px;font-weight:700;color:var(--ink-2);margin-right:3px;letter-spacing:0}
+.price small{display:block;font-family:Inter,sans-serif;font-size:11px;font-weight:600;color:var(--ink-2);margin-top:4px;letter-spacing:0}
+.leg{display:flex;align-items:center;gap:12px;margin:16px 0 12px}
+.leg .t{font-family:var(--display);font-weight:700;font-size:22px;line-height:1}
+.leg .where{font-size:12px;color:var(--ink-2);margin-top:4px;max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legline{flex:1;height:2px;background:repeating-linear-gradient(90deg,#B7C6C1 0 6px,transparent 6px 11px);position:relative;align-self:flex-start;margin-top:10px}
+.legline::before,.legline::after{content:"";position:absolute;top:-5px;width:12px;height:12px;border-radius:50%;box-sizing:border-box}
+.legline::before{left:-6px;border:3px solid var(--brand);background:#fff}
+.legline::after{right:-6px;background:var(--brand)}
+.legline .dur{position:absolute;left:50%;top:-11px;transform:translateX(-50%);background:var(--card);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;color:var(--ink-2);box-shadow:0 0 0 1px var(--line);white-space:nowrap}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-2)}
 .seats{display:flex;gap:3px;align-items:center}
-.seat{width:10px;height:14px;border-radius:3px 3px 2px 2px;background:var(--primary)}
-.seat.taken{background:#CFD8D5}
-.warn{font-size:12px;font-weight:600;color:var(--amber);background:var(--amber-bg);border-radius:8px;padding:5px 8px;display:inline-flex;gap:5px;align-items:center;margin-top:8px}
+.seat{width:11px;height:15px;border-radius:4px 4px 3px 3px;background:var(--brand)}
+.seat.taken{background:#D3DDD9}
+.match{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:12px;background:var(--sun-50);color:var(--sun-d);font-size:11.5px;font-weight:800}
+.warn{font-size:12px;font-weight:600;color:var(--amber);background:var(--amber-bg);border-radius:10px;padding:6px 9px;display:inline-flex;gap:6px;align-items:center}
 
 /* route box */
 .route{display:flex;gap:12px;align-items:stretch}
-.route .dots{display:flex;flex-direction:column;align-items:center;padding:16px 0}
-.route .dot{width:12px;height:12px;border-radius:50%;border:3px solid var(--primary);background:#fff}
-.route .dot.end{background:var(--primary)}
-.route .vline{flex:1;width:2px;background:var(--line);margin:3px 0}
-.route .stops{flex:1;display:flex;flex-direction:column}
-.route .stop{font:inherit;text-align:left;border:0;background:transparent;padding:8px 0;cursor:pointer;color:var(--ink)}
+.route .dots{display:flex;flex-direction:column;align-items:center;padding:17px 0}
+.route .dot{width:13px;height:13px;border-radius:50%;border:3px solid var(--brand);background:#fff}
+.route .dot.end{background:var(--sun);border-color:var(--sun)}
+.route .vline{flex:1;width:2px;background:repeating-linear-gradient(180deg,#B7C6C1 0 4px,transparent 4px 8px);margin:3px 0}
+.route .stops{flex:1;display:flex;flex-direction:column;min-width:0}
+.route .stop{font:inherit;text-align:left;border:0;background:transparent;padding:9px 0;cursor:pointer;color:var(--ink)}
 .route .stop + .stop{border-top:1px solid var(--line)}
-.route .stop small{display:block;font-size:12px;color:var(--ink-2)}
-.route .stop b{font-size:15px}
+.route .stop small{display:block;font-size:11.5px;color:var(--ink-2);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.route .stop b{font-size:16px}
 
 /* detail rows */
 .dl{display:flex;flex-direction:column}
-.dl .dr{display:flex;gap:12px;align-items:flex-start;padding:12px 0}
+.dl .dr{display:flex;gap:12px;align-items:center;padding:12px 0}
 .dl .dr + .dr{border-top:1px solid var(--line)}
-.dl .dr .ic{color:var(--primary);margin-top:1px}
-.dl .dr small{display:block;color:var(--ink-2);font-size:13px}
+.dl .dr .ib{width:38px;height:38px;border-radius:12px;background:var(--brand-50);color:var(--brand);display:grid;place-items:center;flex:none}
+.dl .dr small{display:block;color:var(--ink-2);font-size:12.5px;margin-top:1px}
 
-/* bottom nav */
-.tabbar{flex:none;height:78px;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 8px 18px}
-.tabbar button{flex:1;border:0;background:transparent;font:inherit;font-size:11px;font-weight:600;color:var(--ink-3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;position:relative}
-.tabbar button.on{color:var(--primary)}
-.tabbar button .badge-dot{top:0;right:calc(50% - 22px);border-color:var(--card)}
-.sticky-cta{flex:none;padding:12px 20px 26px;background:var(--card);border-top:1px solid var(--line);display:flex;gap:10px}
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.tiles > div{text-align:center;padding:4px 6px}
+.tiles > div + div{border-left:1px solid var(--line)}
+.tiles b{font-family:var(--display);font-size:20px;display:block}
+.tiles span{font-size:11.5px;color:var(--ink-2)}
+
+/* floating tab bar */
+.tabbar{position:absolute;left:14px;right:14px;bottom:16px;height:66px;border-radius:24px;background:#0F1F1C;display:flex;padding:7px;gap:4px;box-shadow:0 16px 36px rgba(6,47,41,.35);z-index:6}
+.tabbar button{flex:1;border:0;background:transparent;font:inherit;font-size:10.5px;font-weight:600;color:rgba(255,255,255,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;position:relative;border-radius:17px;transition:background .15s,color .15s}
+.tabbar button.on{color:#fff;background:rgba(255,255,255,.10)}
+.tabbar button.on svg{color:#FFB18F}
+.tabbar .badge-dot{top:4px;right:calc(50% - 22px);border-color:#0F1F1C}
+.sticky-cta{flex:none;padding:12px 20px 26px;background:var(--card);box-shadow:0 -8px 24px rgba(6,47,41,.08);border-radius:26px 26px 0 0;display:flex;gap:10px;position:relative;z-index:3}
 
 /* overlays */
-.scrim{position:absolute;inset:0;background:rgba(10,20,17,.45);z-index:20;display:flex;align-items:flex-end;animation:fade .18s}
-.scrim.center{align-items:center;justify-content:center;padding:28px}
-.sheet{background:var(--card);width:100%;border-radius:26px 26px 0 0;padding:10px 20px 28px;max-height:88%;overflow-y:auto;animation:up .22s ease-out}
-.sheet .grab{width:40px;height:5px;border-radius:3px;background:#D5DDDA;margin:0 auto 14px}
-.dialog{background:var(--card);border-radius:22px;padding:22px;width:100%;animation:pop .18s ease-out}
-.dialog .btns{display:flex;gap:10px;margin-top:18px}
+.scrim{position:absolute;inset:0;background:rgba(6,25,21,.5);z-index:20;display:flex;align-items:flex-end;animation:fade .18s;backdrop-filter:blur(2px)}
+.scrim.center{align-items:center;justify-content:center;padding:26px}
+.sheet{background:var(--card);width:100%;border-radius:30px 30px 0 0;padding:10px 20px 28px;max-height:88%;overflow-y:auto;animation:up .24s cubic-bezier(.2,.8,.2,1)}
+.sheet .grab{width:42px;height:5px;border-radius:3px;background:#D5DDDA;margin:0 auto 16px}
+.dialog{background:var(--card);border-radius:28px;padding:24px;width:100%;animation:pop .2s ease-out;box-shadow:var(--sh2)}
+.dialog .btns{display:flex;gap:10px;margin-top:20px}
 @keyframes fade{from{opacity:0}}
-@keyframes up{from{transform:translateY(40px);opacity:.4}}
-@keyframes pop{from{transform:scale(.94);opacity:0}}
-.opt{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;margin-bottom:8px}
-.opt.on{border-color:var(--primary);background:var(--primary-50)}
-.opt input{accent-color:var(--primary);width:18px;height:18px;margin:0}
-.sumrow{display:flex;justify-content:space-between;padding:9px 0;font-size:14px}
+@keyframes up{from{transform:translateY(60px);opacity:.3}}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+.opt{display:flex;gap:12px;align-items:center;padding:13px 14px;border:1.5px solid var(--line);border-radius:16px;cursor:pointer;margin-bottom:8px;transition:border-color .15s,background .15s}
+.opt.on{border-color:var(--brand);background:var(--brand-50)}
+.opt input{accent-color:var(--brand);width:18px;height:18px;margin:0}
+.sumrow{display:flex;justify-content:space-between;padding:10px 0;font-size:14px}
 .sumrow + .sumrow{border-top:1px solid var(--line)}
 
 /* toast + banner */
-.toast{position:absolute;left:20px;right:20px;bottom:96px;background:#16231F;color:#fff;border-radius:14px;padding:13px 16px;font-size:14px;font-weight:500;z-index:40;display:flex;gap:10px;align-items:center;animation:up .2s ease-out}
-.banner{position:absolute;top:50px;left:12px;right:12px;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:18px;padding:12px 14px;z-index:45;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.15);cursor:pointer;animation:down .25s ease-out}
-.banner .appic{width:36px;height:36px;border-radius:10px;background:var(--primary);display:grid;place-items:center;color:#fff;flex:none}
+.toast{position:absolute;left:20px;right:20px;bottom:98px;background:#0F1F1C;color:#fff;border-radius:16px;padding:13px 16px;font-size:14px;font-weight:500;z-index:40;display:flex;gap:10px;align-items:center;animation:up .22s ease-out;box-shadow:var(--sh2)}
+.toast .tk{width:24px;height:24px;border-radius:50%;background:var(--brand);display:grid;place-items:center;flex:none}
+.banner{position:absolute;top:50px;left:12px;right:12px;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-radius:20px;padding:12px 14px;z-index:45;display:flex;gap:12px;align-items:center;box-shadow:0 14px 34px rgba(6,47,41,.22);cursor:pointer;animation:down .28s cubic-bezier(.2,.8,.2,1)}
+.banner .appic{width:38px;height:38px;border-radius:11px;background:linear-gradient(160deg,#13806E,#062F29);display:grid;place-items:center;color:#fff;flex:none}
 @keyframes down{from{transform:translateY(-30px);opacity:0}}
-.errbar{background:var(--red-bg);color:var(--red);border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center;margin-bottom:16px}
+.errbar{background:var(--red-bg);color:var(--red);border-radius:14px;padding:12px 14px;font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center;margin-bottom:16px}
 
-/* stepper tracker (Gestalt continuity) */
-.track{display:flex;align-items:flex-start;margin:6px 0 2px}
+/* trip tracker */
+.track{display:flex;align-items:flex-start;margin:4px 0 0}
 .track .st{flex:1;display:flex;flex-direction:column;align-items:center;position:relative;font-size:11px;font-weight:600;color:var(--ink-3);text-align:center}
-.track .st::before{content:"";position:absolute;top:11px;right:50%;width:100%;height:3px;background:var(--line);z-index:0}
+.track .st::before{content:"";position:absolute;top:12px;right:50%;width:100%;height:3px;background:var(--line);z-index:0}
 .track .st:first-child::before{display:none}
-.track .st .b{width:24px;height:24px;border-radius:50%;background:var(--card);border:3px solid var(--line);z-index:1;display:grid;place-items:center;margin-bottom:6px}
+.track .st .b{width:26px;height:26px;border-radius:50%;background:var(--card);border:3px solid var(--line);z-index:1;display:grid;place-items:center;margin-bottom:6px}
 .track .st.done{color:var(--ink-2)}
-.track .st.done::before,.track .st.cur::before{background:var(--primary)}
-.track .st.done .b{background:var(--primary);border-color:var(--primary);color:#fff}
-.track .st.cur{color:var(--primary-d)}
-.track .st.cur .b{border-color:var(--primary);box-shadow:0 0 0 5px var(--primary-50)}
+.track .st.done::before,.track .st.cur::before{background:var(--brand)}
+.track .st.done .b{background:var(--brand);border-color:var(--brand);color:#fff}
+.track .st.cur{color:var(--brand-d)}
+.track .st.cur .b{border-color:var(--brand);box-shadow:0 0 0 6px var(--brand-50)}
 
-.map{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#E7EEEA}
-.eta{position:absolute;left:12px;top:12px;background:#fff;border-radius:12px;padding:8px 10px 8px 12px;font-size:13px;font-weight:700;display:flex;gap:6px;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.12)}
-.eta .iconbtn{width:28px;height:28px}
+/* map */
+.mapwrap{position:relative;height:330px;flex:none;background:#E1EAE6;overflow:hidden}
+.mapwrap svg{display:block;width:100%;height:100%}
+.mapwrap .float{position:absolute;top:8px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;z-index:2}
+.mapwrap .float .iconbtn{background:#fff;box-shadow:var(--sh1)}
+.eta{position:relative;margin:-58px 16px 0;z-index:3;background:var(--card);border-radius:24px;padding:16px 18px;box-shadow:var(--sh2);display:flex;align-items:center;gap:14px}
+.eta .big{font-family:var(--display);font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.eta .iconbtn{background:var(--grey-bg);width:38px;height:38px}
+@keyframes pulse{0%{r:12;opacity:.45}100%{r:30;opacity:0}}
+.pulse{animation:pulse 1.8s ease-out infinite}
 
 /* chat */
-.msgs{padding:12px 16px;display:flex;flex-direction:column;gap:8px}
-.bub{max-width:78%;padding:10px 13px;border-radius:18px;font-size:14px}
-.bub.them{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px;align-self:flex-start}
-.bub.me{background:var(--primary);color:#fff;border-bottom-right-radius:6px;align-self:flex-end}
+.msgs{padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.bub{max-width:78%;padding:10px 14px;border-radius:20px;font-size:14px}
+.bub.them{background:var(--card);box-shadow:var(--sh1);border-bottom-left-radius:6px;align-self:flex-start}
+.bub.me{background:linear-gradient(160deg,#13806E,#0A5246);color:#fff;border-bottom-right-radius:6px;align-self:flex-end}
 .bub time{display:block;font-size:10px;opacity:.65;margin-top:3px}
-.composer{flex:none;display:flex;gap:8px;padding:10px 12px 24px;background:var(--card);border-top:1px solid var(--line)}
-.composer .input{height:44px;border-radius:22px}
-.sendbtn{width:44px;height:44px;border-radius:50%;border:0;background:var(--primary);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.composer{flex:none;display:flex;gap:8px;padding:10px 12px 26px;background:var(--card);box-shadow:0 -6px 18px rgba(6,47,41,.06)}
+.composer .input{height:46px;border-radius:23px}
+.sendbtn{width:46px;height:46px;border-radius:50%;border:0;background:linear-gradient(160deg,#13806E,#0A5246);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
 
 /* misc */
-.stars{display:flex;gap:8px;justify-content:center}
-.stars button{border:0;background:none;cursor:pointer;color:#D5DDDA;padding:2px}
-.stars button.on{color:#E8A317}
-.toggle{position:relative;width:48px;height:28px;flex:none}
+.stars{display:flex;gap:6px;justify-content:center}
+.stars button{border:0;background:none;cursor:pointer;color:#DCE3E0;padding:2px;transition:transform .1s}
+.stars button.on{color:#F2A007}
+.stars button:active{transform:scale(1.15)}
+.toggle{position:relative;width:50px;height:30px;flex:none}
 .toggle input{opacity:0;width:0;height:0}
-.toggle span{position:absolute;inset:0;border-radius:14px;background:#CCD6D2;transition:.2s;cursor:pointer}
-.toggle span::after{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
-.toggle input:checked + span{background:var(--primary)}
+.toggle span{position:absolute;inset:0;border-radius:15px;background:#CCD6D2;transition:.2s;cursor:pointer}
+.toggle span::after{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle input:checked + span{background:var(--brand)}
 .toggle input:checked + span::after{transform:translateX(20px)}
 .listrow{display:flex;align-items:center;gap:12px;padding:14px 0;width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .listrow + .listrow{border-top:1px solid var(--line)}
-.listrow .ic:first-child{color:var(--primary)}
+.listrow .ib{width:38px;height:38px;border-radius:12px;background:var(--brand-50);color:var(--brand);display:grid;place-items:center;flex:none}
 .listrow[disabled]{cursor:default;opacity:.5}
-.empty{text-align:center;padding:40px 20px;color:var(--ink-2)}
-.empty .circ{width:72px;height:72px;border-radius:50%;background:var(--grey-bg);display:grid;place-items:center;margin:0 auto 12px;color:var(--ink-3)}
-.tabs{display:flex;border-bottom:1px solid var(--line);margin:0 -20px;padding:0 20px}
-.tabs button{flex:1;border:0;background:none;font:inherit;font-weight:600;font-size:14px;color:var(--ink-2);height:44px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
-.tabs button.on{color:var(--primary-d);border-bottom-color:var(--primary)}
-.codebox{display:flex;gap:12px;justify-content:center;margin:24px 0}
-.codebox input{width:58px;height:66px;text-align:center;font-size:26px;font-weight:700;border:1.5px solid var(--line);border-radius:14px;background:var(--card);outline:none;color:var(--ink)}
-.codebox input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-50)}
-.logo{width:64px;height:64px;border-radius:20px;background:var(--primary);display:grid;place-items:center;color:#fff;box-shadow:0 8px 20px rgba(14,124,102,.35)}
-.success{width:84px;height:84px;border-radius:50%;background:var(--green-bg);color:var(--green);display:grid;place-items:center;margin:8px auto 14px}
-.tagbtn{height:34px;padding:0 12px;border-radius:17px;border:1.5px solid var(--line);background:var(--card);font:inherit;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer}
-.tagbtn.on{background:var(--primary-50);border-color:var(--primary);color:var(--primary-d)}
-.stepper{display:flex;align-items:center;gap:0;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.empty{text-align:center;padding:36px 20px;color:var(--ink-2)}
+.empty .circ{width:96px;height:96px;border-radius:50%;background:var(--card);box-shadow:var(--sh1);display:grid;place-items:center;margin:0 auto 14px;color:var(--ink-3)}
+.tabs{display:flex;background:var(--grey-bg);border-radius:16px;padding:4px;gap:4px}
+.tabs button{flex:1;border:0;background:none;font:inherit;font-weight:600;font-size:14px;color:var(--ink-2);height:40px;cursor:pointer;border-radius:12px}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgba(6,47,41,.12)}
+.codebox{display:flex;gap:12px;justify-content:center;margin:26px 0}
+.codebox input{width:60px;height:70px;text-align:center;font-family:var(--display);font-size:28px;font-weight:700;border:1.5px solid var(--line);border-radius:18px;background:var(--card);outline:none;color:var(--ink);box-shadow:var(--sh1)}
+.codebox input:focus{border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-50)}
+.logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(160deg,#FF9A6B,#FF7A45);display:grid;place-items:center;color:#fff;box-shadow:0 8px 20px rgba(255,122,69,.4)}
+.wordmark{font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:-.03em}
+.success{width:92px;height:92px;border-radius:50%;background:var(--green-bg);color:var(--green);display:grid;place-items:center;margin:8px auto 16px;position:relative}
+.success::before,.success::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid currentColor;opacity:.18}
+.success::after{inset:-22px;opacity:.08}
+.tagbtn{height:36px;padding:0 14px;border-radius:18px;border:1.5px solid var(--line);background:var(--card);font:inherit;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer}
+.tagbtn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.stepper{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:15px;overflow:hidden;background:var(--card)}
 .stepper button{width:46px;height:46px;border:0;background:var(--grey-bg);font-size:20px;font-weight:700;cursor:pointer;color:var(--ink)}
-.stepper span{width:50px;text-align:center;font-weight:700;font-size:17px}
-.prefix{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--ink-2)}
-.notif{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line);cursor:pointer}
-.notif .ni{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
-.unread{background:linear-gradient(90deg,var(--primary-50),transparent);margin:0 -20px;padding-left:20px;padding-right:20px}
+.stepper span{width:50px;text-align:center;font-family:var(--display);font-weight:700;font-size:19px}
+.prefix{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--ink-2)}
+.notif{display:flex;gap:12px;padding:14px;border-radius:18px;background:var(--card);box-shadow:var(--sh1);cursor:pointer;margin-bottom:10px}
+.notif .ni{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none}
+.notif.unread{box-shadow:var(--sh1),inset 3px 0 0 var(--sun)}
+.darkcard{background:linear-gradient(160deg,#0A4A40,#062F29);color:#fff;border-radius:22px;padding:18px;box-shadow:var(--sh2);position:relative;overflow:hidden}
+.darkcard .muted{color:rgba(255,255,255,.7)}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:var(--sun);border-radius:4px;transition:width .3s}
+.secthead{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0 12px}
 
 /* Responsive: on small screens the phone becomes the page */
 @media (max-width:720px){
@@ -339,7 +391,7 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 <script>
 /* =========================================================
    Transit: high-fidelity interactive prototype
-   Plain HTML/CSS/JS. State lives in memory; hash routing.
+   Plain HTML/CSS/JS. State lives in memory; internal router.
    ========================================================= */
 
 // ---------- Icons (24px stroke set) ----------
@@ -370,43 +422,42 @@ const I = {
   refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
   eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
-  sliders:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
   repeat:'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
   nav:'<path d="M3 11l19-9-9 19-2-8z"/>', edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   sort:'<path d="M3 6h13M3 12h9M3 18h5M17 10v10M14 17l3 3 3-3"/>',
   school:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',
   inbox:'<path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.6A8 8 0 1 1 21 12z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>',
-  flag:'<path d="M4 22V4M4 4h13l-2 4 2 4H4"/>',
   cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
   bank:'<path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/>',
-  file:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>'
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'
 };
 const ic = (n, s = 20, cls = '') => `<svg class="ic ${cls}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n] || ''}</svg>`;
 const starIc = (s = 14) => `<svg class="ic star" width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${I.star}</svg>`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const av = (p, cls = '') => `<div class="av ${cls}" style="background:linear-gradient(140deg, ${p.color} 0%, ${p.color2} 100%)">${p.ini}</div>`;
 
 // ---------- Data ----------
 const DAYS = [
   {k:'Mon', d:30, m:'Nov'}, {k:'Tue', d:1, m:'Dec'}, {k:'Wed', d:2, m:'Dec'}, {k:'Thu', d:3, m:'Dec'}, {k:'Fri', d:4, m:'Dec'}
 ];
 const RIDES = [
-  {id:'lina', name:'Lina Haddad', first:'Lina', ini:'LH', color:'#7C3AED', gender:'F', year:'3rd year · Computing Security', rating:4.8, trips:32, exp:'2 yrs driving',
+  {id:'lina', name:'Lina Haddad', first:'Lina', ini:'LH', color:'#6D28D9', color2:'#C026D3', gender:'F', year:'3rd year · Computing Security', rating:4.8, trips:32, exp:'2 yrs driving',
    pickup:'Al Nahda Park gate', pickup2:'Sahara Centre (bus stop)', area:'Al Nahda, Sharjah', dep:'7:00', dep2:'7:10', arr:'8:55', arrMin:535, price:10, seats:3, left:2, notice:4,
    car:'White Toyota Corolla', plate:'Sharjah 3 · 45821', ret:'4:30 pm', match:96, mutual:2, days:['Mon','Wed','Thu']},
-  {id:'omar', name:'Omar Khalid', first:'Omar', ini:'OK', color:'#0369A1', gender:'M', year:'4th year · Mechanical Eng.', rating:4.6, trips:51, exp:'3 yrs driving',
+  {id:'omar', name:'Omar Khalid', first:'Omar', ini:'OK', color:'#0369A1', color2:'#22D3EE', gender:'M', year:'4th year · Mechanical Eng.', rating:4.6, trips:51, exp:'3 yrs driving',
    pickup:'Al Taawun Mall', pickup2:'Al Khan Corniche', area:'Al Taawun, Sharjah', dep:'7:15', dep2:'7:20', arr:'8:40', arrMin:520, price:12, seats:3, left:1, notice:6,
    car:'Grey Nissan Altima', plate:'Sharjah 1 · 20977', ret:'5:00 pm', match:88, mutual:0, days:['Mon','Tue','Wed','Thu']},
-  {id:'aisha', name:'Aisha Rahman', first:'Aisha', ini:'AR', color:'#BE185D', gender:'F', year:'2nd year · Computing & IT', rating:4.9, trips:14, exp:'1 yr driving',
+  {id:'aisha', name:'Aisha Rahman', first:'Aisha', ini:'AR', color:'#BE185D', color2:'#FB7185', gender:'F', year:'2nd year · Computing & IT', rating:4.9, trips:14, exp:'1 yr driving',
    pickup:'Sahara Centre (bus stop)', pickup2:'Al Nahda Park gate', area:'Al Nahda, Sharjah', dep:'7:30', dep2:'7:35', arr:'9:20', arrMin:560, price:8, seats:3, left:3, notice:4,
    car:'Red Kia Picanto', plate:'Sharjah 2 · 61130', ret:'3:30 pm', match:71, mutual:1, days:['Mon','Tue','Wed','Thu']},
-  {id:'yousef', name:'Yousef Ali', first:'Yousef', ini:'YA', color:'#B45309', gender:'M', year:'3rd year · Electrical Eng.', rating:4.7, trips:22, exp:'4 yrs driving',
+  {id:'yousef', name:'Yousef Ali', first:'Yousef', ini:'YA', color:'#B45309', color2:'#FBBF24', gender:'M', year:'3rd year · Electrical Eng.', rating:4.7, trips:22, exp:'4 yrs driving',
    pickup:'Al Qasimia', pickup2:'Al Qasimia', area:'Al Qasimia, Sharjah', dep:'6:50', dep2:'6:55', arr:'8:30', arrMin:510, price:10, seats:2, left:0, notice:4,
    car:'Black Honda Civic', plate:'Sharjah 3 · 11872', ret:'4:00 pm', match:90, mutual:0, days:['Mon','Tue','Wed','Thu']}
 ];
 const AREAS = ['Al Nahda, Sharjah','Al Majaz, Sharjah','Al Taawun, Sharjah','Ajman Downtown','Al Mamzar, Dubai','Ras Al Khaimah City','Abu Dhabi, Khalifa City'];
 const PERSONAS = {
-  sara:{name:'Sara Al Hashimi', first:'Sara', ini:'SA', color:'#0E7C66', email:'sara.alhashimi@rit.edu', year:'2nd year · Electrical Eng.', area:'Al Nahda, Sharjah', rating:4.7, rides:12},
-  lina:{name:'Lina Haddad', first:'Lina', ini:'LH', color:'#7C3AED', email:'lina.haddad@rit.edu', year:'3rd year · Computing Security', area:'Al Mamzar, Dubai', rating:4.8, rides:32}
+  sara:{name:'Sara Al Hashimi', first:'Sara', ini:'SA', color:'#0E6B5C', color2:'#2DD4BF', email:'sara.alhashimi@rit.edu', year:'2nd year · Electrical Eng.', area:'Al Nahda, Sharjah', rating:4.7, rides:12},
+  lina:{name:'Lina Haddad', first:'Lina', ini:'LH', color:'#6D28D9', color2:'#C026D3', email:'lina.haddad@rit.edu', year:'3rd year · Computing Security', area:'Al Mamzar, Dubai', rating:4.8, rides:32}
 };
 
 // ---------- State ----------
@@ -416,7 +467,7 @@ function freshState(persona = 'sara'){
   return {
     persona, mode: lina ? 'offer' : 'find',
     day:'Wed', filters:{arrive:true, women:false, price:false}, from:'Al Nahda, Sharjah',
-    req:{}, step:0, etaFresh:false,
+    req:{}, step:0, etaFresh:false, lateCancel:false,
     loginError:false, showPw:false, stay:true,
     setup:{role: lina ? 'Driver' : 'Rider', area: PERSONAS[persona].area, days:['Mon','Tue','Wed','Thu'], arrive:'08:30', leave:'16:00', women:true, notice:'4 hours', uploaded:false},
     tripsTab:'upcoming',
@@ -425,15 +476,13 @@ function freshState(persona = 'sara'){
       {id:1, ic:'clock', tone:'blue', t:'Reminder: your Monday ride with Omar is complete', s:'Rate your trip and mark it as paid.', at:'Mon', unread:false},
       {id:2, ic:'shield', tone:'green', t:'Your RIT email is verified', s:'You can now request and offer rides.', at:'Sep 2', unread:false}
     ],
-    // driver side
     offer:{from: lina ? 'Al Mamzar, Dubai' : 'Al Nahda, Sharjah', days:['Wed'], dep:'07:00', ret:true, retTime:'16:30', seats:3, price:'10', notice:'4 hours', women:false, error:false},
     posted: lina ? {from:'Al Mamzar, Dubai', days:['Mon','Wed','Thu'], dep:'7:00', seats:3, price:10} : null,
     dreqs:[
-      {id:'sara', name:'Sara Al Hashimi', ini:'SA', color:'#0E7C66', year:'2nd year · Electrical Eng.', rating:4.7, rides:12, area:'Al Nahda, Sharjah', away:'1.2 km off your route', note:'Hi! I have a midterm on Wednesday at 9. I can be at the park gate early.', status:'new'},
-      {id:'maryam', name:'Maryam Khoury', ini:'MK', color:'#B45309', year:'1st year · Business', rating:null, rides:0, area:'Al Qusais, Dubai', away:'On your route', note:'', status:'new'}
+      {id:'sara', name:'Sara Al Hashimi', ini:'SA', color:'#0E6B5C', color2:'#2DD4BF', year:'2nd year · Electrical Eng.', rating:4.7, rides:12, area:'Al Nahda, Sharjah', away:'1.2 km off your route', note:'Hi! I have a midterm on Wednesday at 9. I can be at the park gate early.', status:'new'},
+      {id:'maryam', name:'Maryam Khoury', ini:'MK', color:'#B45309', color2:'#FBBF24', year:'1st year · Business', rating:null, rides:0, area:'Al Qusais, Dubai', away:'On your route', note:'', status:'new'}
     ],
-    rating:0, tags:[], paid:false, payBy:'Cash',
-    history:[]
+    rating:0, tags:[], paid:false, payBy:'Cash'
   };
 }
 S = freshState();
@@ -442,6 +491,8 @@ S = freshState();
 const ride = id => RIDES.find(r => r.id === id);
 const me = () => PERSONAS[S.persona];
 const activeRideId = () => Object.keys(S.req).find(k => ['confirmed','pending'].includes(S.req[k])) || 'lina';
+const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const dur = r => { const d = r.arrMin - toMin(r.dep); return `${Math.floor(d / 60)}h ${String(d % 60).padStart(2, '0')}m`; };
 const statusPill = st => ({
   pending:'<span class="pill p-pending"><i></i>Pending</span>',
   confirmed:'<span class="pill p-confirmed"><i></i>Confirmed</span>',
@@ -450,53 +501,85 @@ const statusPill = st => ({
   completed:'<span class="pill p-done"><i></i>Completed</span>'
 }[st] || '');
 const unreadCount = () => S.notifs.filter(n => n.unread).length;
+function dayLabel(k){ const d = DAYS.find(x => x.k === k) || DAYS[2]; return `${d.k} ${d.d} ${d.m}`; }
+const seatsHtml = (total, left) => `<span class="seats">${Array.from({length:total}, (_, i) => `<span class="seat ${i < total - left ? 'taken' : ''}"></span>`).join('')}</span>`;
 
 function hdr(title, opts = {}){
-  const back = opts.back === false ? '' : `<button class="iconbtn" data-a="back" aria-label="Back">${ic('back',24)}</button>`;
-  return `<div class="hdr">${back}<h2${opts.back === false ? ' style="padding-left:8px"' : ''}>${title}</h2>${opts.right || ''}</div>`;
+  const back = opts.back === false ? '' : `<button class="iconbtn boxed" data-a="back" aria-label="Back">${ic('back',22)}</button>`;
+  return `<div class="hdr">${back}<h2${opts.back === false ? ' style="padding-left:4px;font-size:26px"' : ''}>${title}</h2>${opts.right || ''}</div>`;
 }
 function tabbar(active){
-  const t = (k, icn, label, badge) => `<button class="${active === k ? 'on' : ''}" data-a="go" data-v="${k}" aria-label="${label}">${ic(icn,24)}${badge ? `<span class="badge-dot">${badge}</span>` : ''}${label}</button>`;
+  const t = (k, icn, label, badge) => `<button class="${active === k ? 'on' : ''}" data-a="go" data-v="${k}" aria-label="${label}">${ic(icn,22)}${badge ? `<span class="badge-dot">${badge}</span>` : ''}<span class="lbl">${label}</span></button>`;
   const pend = S.persona === 'lina' ? S.dreqs.filter(d => d.status === 'new').length : 0;
   return `<nav class="tabbar">${t('home','home','Home')}${t('trips','trips','Trips', pend)}${t('chat','inbox','Messages')}${t('profile','user','Profile')}</nav>`;
+}
+// decorative road lines + sunrise for banded headers
+function bandArt(h = 260){
+  return `<svg class="art" viewBox="0 0 390 ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <circle cx="335" cy="38" r="70" fill="#FF7A45" opacity=".16"/><circle cx="335" cy="38" r="38" fill="#FF7A45" opacity=".16"/>
+    <path d="M-30 ${h - 40} C 90 ${h - 110}, 220 ${h + 10}, 420 ${h - 120}" stroke="#fff" stroke-opacity=".07" stroke-width="30" fill="none"/>
+    <path d="M-30 ${h - 40} C 90 ${h - 110}, 220 ${h + 10}, 420 ${h - 120}" stroke="#fff" stroke-opacity=".22" stroke-width="2" stroke-dasharray="10 12" fill="none"/>
+    <path d="M-30 70 C 110 120, 240 20, 420 90" stroke="#fff" stroke-opacity=".05" stroke-width="20" fill="none"/>
+    <path d="M-30 70 C 110 120, 240 20, 420 90" stroke="#fff" stroke-opacity=".14" stroke-width="1.5" stroke-dasharray="6 10" fill="none"/>
+  </svg>`;
 }
 
 // ---------- Screens ----------
 const screens = {};
+const DARK_TOP = ['login', 'home', 'ride', 'profile'];
 
 screens.login = () => `
-  <div class="content"><div class="pad" style="padding-top:36px">
-    <div class="logo">${ic('car',34)}</div>
-    <h1 style="margin-top:22px">Welcome to Transit</h1>
-    <p class="muted" style="margin:8px 0 26px">Carpool to campus with verified students from your university.</p>
-    ${S.loginError ? `<div class="errbar" role="alert">${ic('alert',18)} Login failed. Please try again.</div>` : ''}
-    <div class="field"><label for="em">University email</label>
-      <input class="input" id="em" type="email" placeholder="name@rit.edu" value="${esc(me().email)}" autocomplete="username">
-      <div class="help">${ic('shield',14)}<span>Only verified university emails can join Transit.</span></div></div>
-    <div class="field"><label for="pw">Password</label>
-      <div class="input-wrap"><input class="input" id="pw" type="${S.showPw ? 'text' : 'password'}" value="transit26" autocomplete="current-password" style="padding-right:50px">
-      <button class="iconbtn" data-a="togglePw" aria-label="Show password">${ic('eye',20)}</button></div></div>
-    <label class="check" style="margin:4px 0 22px"><input type="checkbox" ${S.stay ? 'checked' : ''} data-a="stay"> Stay logged in</label>
-    <button class="btn btn-primary" data-a="login">Log in</button>
-    <p class="small muted" style="text-align:center;margin-top:22px">New to Transit? <button class="link" data-a="go" data-v="signup">Sign up</button></p>
-  </div></div>`;
+  <div class="content">
+    <div class="band" style="padding:0 0 70px">
+      <svg class="art" viewBox="0 0 390 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <circle cx="312" cy="222" r="74" fill="#FF7A45" opacity=".14"/><circle cx="312" cy="222" r="44" fill="#FF8A57" opacity=".95"/>
+        <g fill="#fff" opacity=".10"><rect x="20" y="168" width="34" height="90"/><rect x="60" y="140" width="26" height="118"/><rect x="92" y="186" width="40" height="72"/><rect x="214" y="150" width="22" height="108"/><rect x="242" y="120" width="16" height="138"/><path d="M250 120 l0 -34 l4 0 l0 34z"/><rect x="264" y="176" width="44" height="82"/><rect x="316" y="160" width="30" height="98"/><rect x="352" y="196" width="40" height="62"/></g>
+        <path d="M-20 330 C 90 250, 170 300, 250 240 S 380 210, 420 200 L420 330Z" fill="#0E6B5C"/>
+        <path d="M-20 340 C 100 270, 180 320, 260 262 S 380 232, 420 222" stroke="#062F29" stroke-width="34" fill="none" opacity=".55"/>
+        <path d="M-20 340 C 100 270, 180 320, 260 262 S 380 232, 420 222" stroke="#fff" stroke-width="2.5" stroke-dasharray="12 12" fill="none" opacity=".7"/>
+        <g transform="translate(205 284) rotate(-22)"><rect x="-20" y="-9" width="40" height="18" rx="7" fill="#fff"/><rect x="-10" y="-15" width="20" height="9" rx="4" fill="#E4F3EF"/><circle cx="-11" cy="9" r="4" fill="#0F1F1C"/><circle cx="11" cy="9" r="4" fill="#0F1F1C"/></g>
+      </svg>
+      <div class="pad" style="padding-top:20px">
+        <div class="row" style="gap:10px"><div class="logo">${ic('car',28)}</div><span class="wordmark">transit</span></div>
+        <h1 style="margin-top:26px;font-size:34px;max-width:260px">Your ride to campus, sorted.</h1>
+        <p class="muted" style="margin:10px 0 0;max-width:250px">Carpool with verified students from your university.</p>
+      </div>
+      <div style="height:120px"></div>
+    </div>
+    <div class="pad lift" style="margin-top:-46px">
+      <div class="card" style="padding:22px 20px;border-radius:28px">
+        ${S.loginError ? `<div class="errbar" role="alert">${ic('alert',18)} Login failed. Please try again.</div>` : ''}
+        <div class="field"><label for="em">University email</label>
+          <input class="input" id="em" type="email" placeholder="name@rit.edu" value="${esc(me().email)}" autocomplete="username">
+          <div class="help">${ic('shield',14)}<span>Only verified university emails can join Transit.</span></div></div>
+        <div class="field"><label for="pw">Password</label>
+          <div class="input-wrap"><input class="input" id="pw" type="${S.showPw ? 'text' : 'password'}" value="transit26" autocomplete="current-password" style="padding-right:50px">
+          <button class="iconbtn" data-a="togglePw" aria-label="Show password">${ic('eye',20)}</button></div></div>
+        <label class="check" style="margin:2px 0 20px"><input type="checkbox" ${S.stay ? 'checked' : ''} data-a="stay"> Stay logged in</label>
+        <button class="btn btn-primary" data-a="login">Log in</button>
+      </div>
+      <p class="small muted" style="text-align:center;margin:20px 0 28px">New to Transit? <button class="link" data-a="go" data-v="signup">Sign up</button></p>
+    </div>
+  </div>`;
 
 screens.signup = () => `
   ${hdr('Create account')}
   <div class="content"><div class="pad">
-    <p class="muted" style="margin:0 0 20px">Sign up with your university email. We’ll send you a code to prove you’re a student.</p>
-    <div class="field"><label>Full name</label><input class="input" value="${esc(me().name)}"></div>
-    <div class="field"><label>University email</label><input class="input" type="email" value="${esc(me().email)}"></div>
-    <div class="field"><label>Password</label><input class="input" type="password" value="transit26"></div>
-    <label class="check" style="margin:6px 0 22px"><input type="checkbox" checked> I agree to the Transit community rules</label>
-    <button class="btn btn-primary" data-a="go" data-v="verify">Create account</button>
+    <p class="muted" style="margin:0 0 22px">Sign up with your university email. We’ll send you a code to prove you’re a student.</p>
+    <div class="card" style="padding:20px">
+      <div class="field"><label>Full name</label><input class="input" value="${esc(me().name)}"></div>
+      <div class="field"><label>University email</label><input class="input" type="email" value="${esc(me().email)}"></div>
+      <div class="field"><label>Password</label><input class="input" type="password" value="transit26"></div>
+      <label class="check" style="margin:6px 0 4px"><input type="checkbox" checked> I agree to the Transit community rules</label>
+    </div>
+    <button class="btn btn-primary" style="margin-top:20px" data-a="go" data-v="verify">Create account</button>
   </div></div>`;
 
 screens.verify = () => `
   ${hdr('Verify your email')}
-  <div class="content"><div class="pad" style="padding-top:10px;text-align:center">
-    <div class="success" style="background:var(--primary-50);color:var(--primary)">${ic('school',38)}</div>
-    <h2>Check your university inbox</h2>
+  <div class="content"><div class="pad" style="padding-top:18px;text-align:center">
+    <div class="success" style="background:var(--brand-50);color:var(--brand)">${ic('school',40)}</div>
+    <h2 style="margin-top:18px">Check your university inbox</h2>
     <p class="muted small" style="margin:8px 0 0">We sent a 4-digit code to<br><b style="color:var(--ink)">${esc(me().email)}</b></p>
     <div class="codebox">${[0,1,2,3].map(i => `<input inputmode="numeric" maxlength="1" data-code="${i}" aria-label="Digit ${i+1}">`).join('')}</div>
     <button class="btn btn-primary" data-a="verify">Verify &amp; continue</button>
@@ -508,26 +591,32 @@ screens.setup = () => {
   const st = S.setup;
   return `
   ${hdr('Set up your commute')}
-  <div class="content"><div class="pad" style="padding-bottom:24px">
+  <div class="content"><div class="pad" style="padding-bottom:28px">
     <p class="muted small" style="margin:0">We use this to match you with students who share your area and class times.</p>
     <div class="label">I want to</div>
     <div class="seg">${['Rider','Driver','Both'].map(r => `<button class="${st.role === r ? 'on' : ''}" data-a="setRole" data-v="${r}">${r === 'Rider' ? 'Get rides' : r === 'Driver' ? 'Offer rides' : 'Both'}</button>`).join('')}</div>
     <div class="label">Where you travel</div>
-    <div class="field"><label>Home area</label><select class="input" data-in="setup.area">${AREAS.map(a => `<option ${a === st.area ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
-    <div class="field"><label>Campus</label><div class="input-wrap"><input class="input" value="RIT Dubai · Dubai Silicon Oasis" disabled><span class="iconbtn" style="color:var(--ink-3)">${ic('lock',18)}</span></div>
-      <div class="help">Set by your university email.</div></div>
+    <div class="card">
+      <div class="field"><label>Home area</label><select class="input" data-in="setup.area">${AREAS.map(a => `<option ${a === st.area ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
+      <div class="field" style="margin:0"><label>Campus</label><div class="input-wrap"><input class="input" value="RIT Dubai · Dubai Silicon Oasis" disabled><span class="iconbtn" style="color:var(--ink-3)">${ic('lock',18)}</span></div>
+        <div class="help">Set by your university email.</div></div>
+    </div>
     <div class="label">Your timetable</div>
-    <button class="btn btn-secondary btn-sm" data-a="upload" style="margin-bottom:12px">${ic(st.uploaded ? 'check' : 'upload',18)} ${st.uploaded ? 'Timetable imported (Fall 2026)' : 'Import timetable (.ics or screenshot)'}</button>
-    <div class="field"><label>Days on campus</label><div class="wk">${DAYS.map(d => `<button class="${st.days.includes(d.k) ? 'on' : ''}" data-a="setupDay" data-v="${d.k}">${d.k}</button>`).join('')}</div></div>
-    <div style="display:flex;gap:12px">
-      <div class="field grow"><label>Arrive by</label><input class="input" value="${esc(st.arrive)}" data-in="setup.arrive"></div>
-      <div class="field grow"><label>Leave at</label><input class="input" value="${esc(st.leave)}" data-in="setup.leave"></div>
+    <div class="card">
+      <button class="btn btn-secondary btn-sm" data-a="upload" style="margin-bottom:16px">${ic(st.uploaded ? 'check' : 'upload',18)} ${st.uploaded ? 'Timetable imported (Fall 2026)' : 'Import timetable (.ics or screenshot)'}</button>
+      <div class="field"><label>Days on campus</label><div class="wk">${DAYS.map(d => `<button class="${st.days.includes(d.k) ? 'on' : ''}" data-a="setupDay" data-v="${d.k}">${d.k}</button>`).join('')}</div></div>
+      <div style="display:flex;gap:12px">
+        <div class="field grow" style="margin:0"><label>Arrive by</label><input class="input" value="${esc(st.arrive)}" data-in="setup.arrive"></div>
+        <div class="field grow" style="margin:0"><label>Leave at</label><input class="input" value="${esc(st.leave)}" data-in="setup.leave"></div>
+      </div>
     </div>
     <div class="label">Preferences</div>
-    <div class="between" style="margin-bottom:14px"><div><b class="small">Women-only rides</b><div class="cap" style="font-size:12px">Only see and accept women drivers / riders</div></div>
-      <label class="toggle"><input type="checkbox" ${st.women ? 'checked' : ''} data-a="setupWomen"><span></span></label></div>
-    <div class="field"><label>Notice I need if a ride is cancelled</label><select class="input" data-in="setup.notice">${['4 hours','6 hours','12 hours','24 hours'].map(n => `<option ${n === st.notice ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-    <button class="btn btn-primary" data-a="finishSetup" style="margin-top:8px">Save &amp; find rides</button>
+    <div class="card">
+      <div class="between" style="margin-bottom:16px"><div><b class="small">Women-only rides</b><div class="cap" style="font-size:12px">Only see and accept women drivers / riders</div></div>
+        <label class="toggle"><input type="checkbox" ${st.women ? 'checked' : ''} data-a="setupWomen"><span></span></label></div>
+      <div class="field" style="margin:0"><label>Notice I need if a ride is cancelled</label><select class="input" data-in="setup.notice">${['4 hours','6 hours','12 hours','24 hours'].map(n => `<option ${n === st.notice ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+    </div>
+    <button class="btn btn-primary" data-a="finishSetup" style="margin-top:22px">Save &amp; find rides</button>
   </div></div>`;
 };
 
@@ -536,20 +625,24 @@ function rideCard(r){
   const st = S.req[r.id];
   const late = r.arrMin > 540;
   return `<button class="card ride ${full ? 'full' : ''}" ${full ? 'aria-disabled="true"' : `data-a="go" data-v="ride/${r.id}"`}>
-    <div class="row">
-      <div class="av" style="background:${r.color}">${r.ini}</div>
+    <div class="row" style="align-items:flex-start">
+      ${av(r)}
       <div class="grow">
         <div class="name">${r.name} <span class="vbadge" title="Verified student">${ic('shield',16)}</span></div>
-        <div class="meta">${starIc()} <b style="color:var(--ink)">${r.rating}</b> · ${r.exp}</div>${r.gender === 'F' ? '<div class="meta">Woman driver</div>' : ''}
+        <div class="meta">${starIc()} <b style="color:var(--ink)">${r.rating}</b> · ${r.exp}</div>
+        ${r.gender === 'F' ? '<div class="meta">Woman driver</div>' : ''}
       </div>
-      <div class="price">AED ${r.price}<small>per trip</small></div>
+      <div class="price"><span class="cur">AED</span>${r.price}<small>per trip</small></div>
     </div>
-    <div class="timeline"><span class="t">${r.dep}</span><span class="line"></span><span class="t">${r.arr}</span></div>
-    <div class="between small muted" style="margin-bottom:10px"><span>${ic('pin',14)} ${r.pickup}</span><span>RIT Dubai</span></div>
-    ${late ? `<div class="warn">${ic('alert',14)} Arrives ${r.arr} · after your 9:00 class</div>` : ''}
-    <div class="foot" style="${late ? 'margin-top:10px' : ''}">
-      ${full ? '<b>Full · no seats left</b>' : `<span class="seats">${Array.from({length:r.seats}, (_, i) => `<span class="seat ${i < r.seats - r.left ? 'taken' : ''}"></span>`).join('')}<span style="margin-left:6px">${r.left} of ${r.seats} seats left</span></span>`}
-      ${st ? statusPill(st === 'confirmed' ? 'confirmed' : st) : `<span>${r.notice} h cancel rule</span>`}
+    <div class="leg">
+      <div><div class="t">${r.dep}</div><div class="where">${r.pickup}</div></div>
+      <div class="legline"><span class="dur">${dur(r)}</span></div>
+      <div style="text-align:right"><div class="t">${r.arr}</div><div class="where">RIT Dubai</div></div>
+    </div>
+    ${late ? `<div class="warn" style="margin-bottom:12px">${ic('alert',14)} Arrives ${r.arr} · after your 9:00 class</div>` : ''}
+    <div class="foot">
+      ${full ? '<b>Full · no seats left</b>' : `<span class="row" style="gap:7px">${seatsHtml(r.seats, r.left)}${r.left} of ${r.seats} left</span>`}
+      ${st ? statusPill(st) : full ? `<span>${r.notice} h cancel rule</span>` : `<span class="row" style="gap:8px"><span class="match">${r.match}% match</span><span>${r.notice} h rule</span></span>`}
     </div>
   </button>`;
 }
@@ -564,33 +657,44 @@ function filteredRides(){
     .sort((a, b) => (a.left === 0) - (b.left === 0) || b.match - a.match);
 }
 
+function nextTripCard(){
+  const id = Object.keys(S.req).find(k => S.req[k] === 'confirmed');
+  if (!id) return '';
+  const r = ride(id);
+  return `<button class="darkcard ride" style="margin-top:14px;display:flex;align-items:center;gap:12px;text-align:left" data-a="go" data-v="trip/${id}">
+    ${av(r, 'sm')}
+    <div class="grow"><div class="small muted">Your next ride</div><b>${dayLabel(S.day)} · ${r.dep} am with ${r.first}</b></div>
+    <span class="pill on-dark"><i style="background:#4ADE80"></i>Confirmed</span>
+  </button>`;
+}
+
 function homeFind(){
   const list = filteredRides();
   const f = S.filters, any = f.arrive || f.women || f.price;
   return `
-    <div class="card" style="padding:4px 16px;margin-top:16px">
+    <div class="card lift" style="padding:4px 14px 4px 16px;border-radius:24px">
       <div class="route">
         <div class="dots"><span class="dot"></span><span class="vline"></span><span class="dot end"></span></div>
         <div class="stops">
           <button class="stop" data-a="pickArea"><small>From</small><b>${esc(S.from)}</b></button>
           <button class="stop" data-a="toast" data-v="Campus comes from your university email."><small>To</small><b>RIT Dubai · DSO</b></button>
         </div>
-        <button class="iconbtn" style="align-self:center;color:var(--ink-2)" data-a="toast" data-v="Return trips: switch the day to see afternoon rides." aria-label="Swap">${ic('swap',20)}</button>
+        <button class="iconbtn" style="align-self:center;background:var(--grey-bg);color:var(--ink-2)" data-a="toast" data-v="Return trips: switch the day to see afternoon rides." aria-label="Swap">${ic('swap',20)}</button>
       </div>
     </div>
-    <div class="chips" style="margin-top:14px">${DAYS.map(d => `<button class="daychip ${S.day === d.k ? 'on' : ''}" data-a="day" data-v="${d.k}"><span>${d.k}</span><b>${d.d}</b></button>`).join('')}</div>
-    <div class="chips" style="margin-top:12px">
+    ${nextTripCard()}
+    <div class="chips" style="margin-top:18px;padding-top:4px;padding-bottom:10px">${DAYS.map(d => `<button class="daychip ${S.day === d.k ? 'on' : ''}" data-a="day" data-v="${d.k}"><span>${d.k}</span><b>${d.d}</b><i class="${d.k === 'Fri' ? 'none' : ''}"></i></button>`).join('')}</div>
+    <div class="chips" style="margin-top:6px">
       <button class="chip ${f.arrive ? 'on' : ''}" data-a="filter" data-v="arrive">${ic('clock',16)} Arrive by 9:00</button>
       <button class="chip ${f.women ? 'on' : ''}" data-a="filter" data-v="women">${ic('user',16)} Women only</button>
       <button class="chip ${f.price ? 'on' : ''}" data-a="filter" data-v="price">${ic('wallet',16)} Up to AED 10</button>
       ${any ? `<button class="chip clear" data-a="clearFilters">${ic('x',14)} Clear</button>` : ''}
     </div>
-    <div class="between" style="margin:20px 0 10px">
+    <div class="secthead">
       <h3>${list.length ? `${list.length} ride${list.length > 1 ? 's' : ''} match your timetable` : 'Rides'}</h3>
-      <button class="link small" style="color:var(--ink-2);display:flex;gap:4px;align-items:center" data-a="toast" data-v="Sorted by best match.">${ic('sort',16)} Best match</button>
+      <button class="link small" style="color:var(--ink-2);display:flex;gap:4px;align-items:center;font-weight:600" data-a="toast" data-v="Sorted by best match.">${ic('sort',16)} Best match</button>
     </div>
-    ${list.length ? list.map(rideCard).join('') : `<div class="empty"><div class="circ">${ic('car',32)}</div><b style="color:var(--ink)">No rides found.</b></div>`}
-    <div style="height:20px"></div>`;
+    ${list.length ? list.map(rideCard).join('') : `<div class="empty"><div class="circ">${ic('car',38)}</div><b style="color:var(--ink)">No rides found.</b></div>`}`;
 }
 
 function homeOffer(){
@@ -598,48 +702,48 @@ function homeOffer(){
   const newReq = S.dreqs.filter(d => d.status === 'new').length;
   const approved = S.dreqs.filter(d => d.status === 'approved').length;
   if (!p) return `
-    <div class="card" style="margin-top:16px;text-align:center;padding:26px 18px">
-      <div class="success" style="background:var(--primary-50);color:var(--primary)">${ic('car',38)}</div>
+    <div class="card lift" style="text-align:center;padding:26px 20px;border-radius:26px">
+      <svg width="150" height="86" viewBox="0 0 150 86" aria-hidden="true" style="display:block;margin:0 auto 10px"><circle cx="112" cy="26" r="20" fill="#FF7A45" opacity=".85"/><path d="M0 70 C 40 52, 90 80, 150 56" stroke="#C5E5DC" stroke-width="16" fill="none"/><path d="M0 70 C 40 52, 90 80, 150 56" stroke="#fff" stroke-width="2" stroke-dasharray="7 7" fill="none"/><g transform="translate(66 58) rotate(-6)"><rect x="-22" y="-10" width="44" height="20" rx="8" fill="#0E6B5C"/><rect x="-11" y="-17" width="22" height="10" rx="4" fill="#13806E"/><circle cx="-12" cy="10" r="4.5" fill="#0F1F1C"/><circle cx="12" cy="10" r="4.5" fill="#0F1F1C"/></g></svg>
       <h2>Driving to campus?</h2>
       <p class="muted small" style="margin:6px 0 18px">Share your empty seats with verified students on your route and split the petrol cost.</p>
       <button class="btn btn-primary" data-a="go" data-v="offer">${ic('plus',20)} Offer a ride</button>
     </div>
     <div class="label">How it works</div>
     <div class="card"><div class="dl">
-      <div class="dr">${ic('edit')}<div><b>Post your route once</b><small>Pick your days, time, seats and price.</small></div></div>
-      <div class="dr">${ic('users')}<div><b>Approve who rides</b><small>See each rider’s verified profile first.</small></div></div>
-      <div class="dr">${ic('wallet')}<div><b>Get paid after the ride</b><small>The price is agreed before anyone requests.</small></div></div>
+      <div class="dr"><span class="ib">${ic('edit',18)}</span><div><b>Post your route once</b><small>Pick your days, time, seats and price.</small></div></div>
+      <div class="dr"><span class="ib">${ic('users',18)}</span><div><b>Approve who rides</b><small>See each rider’s verified profile first.</small></div></div>
+      <div class="dr"><span class="ib">${ic('wallet',18)}</span><div><b>Get paid after the ride</b><small>The price is agreed before anyone requests.</small></div></div>
     </div></div>`;
   return `
-    <div class="label" style="margin-top:18px">Your posted ride</div>
-    <div class="card">
-      <div class="between"><div><b>${esc(p.from)} → RIT Dubai</b><div class="meta">${ic('repeat',14)} Every ${p.days.join(', ')} · ${p.dep} am</div></div>${statusPill('confirmed').replace('Confirmed','Live')}</div>
-      <div class="timeline"><span class="t">${p.dep}</span><span class="line"></span><span class="t">8:55</span></div>
-      <div class="foot"><span class="seats">${Array.from({length:p.seats}, (_, i) => `<span class="seat ${i < approved ? '' : 'taken'}" style="${i < approved ? '' : 'background:#E3E9E7'}"></span>`).join('')}<span style="margin-left:6px">${approved} of ${p.seats} seats filled</span></span><b style="color:var(--ink)">AED ${p.price} / trip</b></div>
+    <div class="card lift" style="border-radius:24px">
+      <div class="between"><div><div class="small muted">Your posted ride</div><b style="font-size:16px">${esc(p.from)} → RIT Dubai</b><div class="meta" style="margin-top:2px">${ic('repeat',14)} Every ${p.days.join(', ')} · ${p.dep} am</div></div>${statusPill('confirmed').replace('Confirmed','Live')}</div>
+      <div class="leg" style="margin-bottom:6px"><div><div class="t">${p.dep}</div><div class="where">${esc(p.from.split(',')[0])}</div></div><div class="legline"><span class="dur">1h 55m</span></div><div style="text-align:right"><div class="t">8:55</div><div class="where">RIT Dubai</div></div></div>
+      <div class="foot"><span class="row" style="gap:7px">${Array.from({length:p.seats}, (_, i) => `<span class="seat ${i < approved ? '' : 'taken'}"></span>`).join('')} ${approved} of ${p.seats} seats filled</span><b style="color:var(--ink)">AED ${p.price} / trip</b></div>
     </div>
-    <button class="card ride" style="margin-top:12px;display:flex;align-items:center;gap:12px" data-a="go" data-v="requests">
-      <div style="background:var(--amber-bg);color:var(--amber);width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none">${ic('users',22)}</div>
-      <div class="grow"><b>${newReq ? `${newReq} new request${newReq > 1 ? 's' : ''}` : 'No new requests'}</b><div class="meta">Wed 2 Dec · 7:00 am</div></div>${ic('chev',20)}
+    <button class="darkcard ride" style="margin-top:14px;display:flex;align-items:center;gap:14px;text-align:left" data-a="go" data-v="requests">
+      <div style="background:rgba(255,122,69,.2);color:#FFB18F;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none">${ic('users',22)}</div>
+      <div class="grow"><b style="font-size:16px">${newReq ? `${newReq} new request${newReq > 1 ? 's' : ''}` : 'No new requests'}</b><div class="small muted">Wed 2 Dec · 7:00 am</div></div>${ic('chev',20)}
     </button>
-    <button class="btn btn-secondary" style="margin-top:16px" data-a="go" data-v="offer">${ic('plus',20)} Offer another ride</button>
-    <div style="height:20px"></div>`;
+    <button class="btn btn-secondary" style="margin-top:16px" data-a="go" data-v="offer">${ic('plus',20)} Offer another ride</button>`;
 }
 
 screens.home = () => {
   const n = unreadCount();
-  const hr = 'Good morning';
   return `
-  <div class="content"><div class="pad">
-    <div class="between" style="padding:6px 0 14px">
-      <div><div class="small muted">${hr},</div><h1 style="font-size:24px">${me().first}</h1></div>
-      <button class="iconbtn" data-a="go" data-v="notifications" aria-label="Notifications" style="background:var(--card);border:1px solid var(--line)">${ic('bell',22)}${n ? `<span class="badge-dot">${n}</span>` : ''}</button>
+  <div class="content has-tab">
+    <div class="band">
+      ${bandArt(250)}
+      <div class="between" style="padding:6px 0 18px">
+        <div class="row" style="gap:12px">${av(me(), 'sm')}<div><div class="small muted">Good morning,</div><h1 style="font-size:26px">${me().first}</h1></div></div>
+        <button class="iconbtn glass" data-a="go" data-v="notifications" aria-label="Notifications">${ic('bell',22)}${n ? `<span class="badge-dot">${n}</span>` : ''}</button>
+      </div>
+      <div class="seg on-dark" role="tablist">
+        <button class="${S.mode === 'find' ? 'on' : ''}" data-a="mode" data-v="find">${ic('nav',16)} Find a ride</button>
+        <button class="${S.mode === 'offer' ? 'on' : ''}" data-a="mode" data-v="offer">${ic('car',18)} Offer a ride</button>
+      </div>
     </div>
-    <div class="seg" role="tablist">
-      <button class="${S.mode === 'find' ? 'on' : ''}" data-a="mode" data-v="find">${ic('nav',16)} Find a ride</button>
-      <button class="${S.mode === 'offer' ? 'on' : ''}" data-a="mode" data-v="offer">${ic('car',18)} Offer a ride</button>
-    </div>
-    ${S.mode === 'find' ? homeFind() : homeOffer()}
-  </div></div>
+    <div class="pad">${S.mode === 'find' ? homeFind() : homeOffer()}</div>
+  </div>
   ${tabbar('home')}`;
 };
 
@@ -647,46 +751,52 @@ screens.ride = id => {
   const r = ride(id) || RIDES[0];
   const st = S.req[r.id];
   return `
-  ${hdr('Ride details')}
-  <div class="content"><div class="pad" style="padding-bottom:20px">
-    <div class="card" style="text-align:center;padding:22px 16px">
-      <div class="av lg" style="background:${r.color};margin:0 auto 10px">${r.ini}</div>
-      <h2 style="display:flex;justify-content:center;gap:6px;align-items:center">${r.name} <span class="vbadge">${ic('shield',20)}</span></h2>
-      <div class="small muted" style="margin-top:2px">${r.year}</div>
+  <div class="content">
+    <div class="band" style="padding-bottom:70px;text-align:center">
+      ${bandArt(330)}
+      <div class="between" style="padding:4px 0 6px;text-align:left">
+        <button class="iconbtn glass" data-a="back" aria-label="Back">${ic('back',22)}</button>
+        <b style="font-size:15px">Ride details</b>
+        <span style="width:42px"></span>
+      </div>
+      <div style="display:flex;justify-content:center;margin-top:6px">${av(r, 'lg')}</div>
+      <h2 style="margin-top:14px;font-size:25px;display:flex;justify-content:center;gap:6px;align-items:center">${r.name} <span style="color:#7FE3C9;display:inline-flex">${ic('shield',20)}</span></h2>
+      <div class="small muted" style="margin-top:3px">${r.year}</div>
       <div style="display:flex;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap">
-        <span class="pill p-confirmed">${ic('shield',13)} Verified · rit.edu</span>
-        <span class="pill p-done">${starIc(13)} ${r.rating} · ${r.trips} rides</span>
-      </div>
-      <div style="display:flex;justify-content:space-around;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
-        <div><b>${r.exp.split(' ')[0]} yrs</b><div class="cap" style="font-size:12px">driving</div></div>
-        <div><b>${r.gender === 'F' ? 'Woman' : 'Man'}</b><div class="cap" style="font-size:12px">driver</div></div>
-        <div><b>${r.mutual}</b><div class="cap" style="font-size:12px">mutual classmates</div></div>
+        <span class="pill on-dark">${ic('shield',13)} Verified · rit.edu</span>
+        <span class="pill on-dark">${starIc(13)} ${r.rating} · ${r.trips} rides</span>
       </div>
     </div>
-    <div class="label">Trip · ${dayLabel(S.day)}</div>
-    <div class="card"><div class="dl">
-      <div class="dr">${ic('pin')}<div class="grow"><b>${r.dep} am · ${r.pickup}</b><small>Pickup in ${r.area}</small></div></div>
-      <div class="dr">${ic('school')}<div class="grow"><b>${r.arr} am · RIT Dubai</b><small>Main entrance, Dubai Silicon Oasis</small></div></div>
-      <div class="dr">${ic('repeat')}<div class="grow"><b>Return at ${r.ret}</b><small>Same pickup point on the way back</small></div></div>
-      <div class="dr">${ic('car')}<div class="grow"><b>${r.car}</b><small><span class="seats" style="display:inline-flex;margin-right:6px">${Array.from({length:r.seats}, (_, i) => `<span class="seat ${i < r.seats - r.left ? 'taken' : ''}"></span>`).join('')}</span>${r.left} of ${r.seats} seats left</small></div></div>
-    </div></div>
-    <div class="label">Price &amp; rules</div>
-    <div class="card">
-      <div class="between"><div><b>Petrol share</b><div class="small muted">Pay ${r.first} after the ride · cash or transfer</div></div><div class="price">AED ${r.price}</div></div>
-      <div style="border-top:1px solid var(--line);margin:14px 0 12px"></div>
-      <div class="between"><div class="row" style="gap:8px">${ic('clock',18)}<b class="small">Free cancellation up to ${r.notice} hours before pickup</b></div>
-        <button class="iconbtn" style="width:32px;height:32px;color:var(--ink-2)" data-a="policy" data-v="${r.id}" aria-label="Cancellation policy">${ic('info',18)}</button></div>
-      <div class="cap" style="margin:4px 0 0 26px">Later cancellations: AED ${r.price} fee paid to the driver.</div>
+    <div class="pad" style="padding-bottom:20px">
+      <div class="card lift tiles" style="padding:16px 8px">
+        <div><b>${r.exp.split(' ')[0]} yrs</b><span>driving</span></div>
+        <div><b>${r.gender === 'F' ? 'Woman' : 'Man'}</b><span>driver</span></div>
+        <div><b>${r.mutual}</b><span>mutual classmates</span></div>
+      </div>
+      <div class="label">Trip · ${dayLabel(S.day)}</div>
+      <div class="card"><div class="dl">
+        <div class="dr"><span class="ib">${ic('pin',18)}</span><div class="grow"><b>${r.dep} am · ${r.pickup}</b><small>Pickup in ${r.area}</small></div></div>
+        <div class="dr"><span class="ib">${ic('school',18)}</span><div class="grow"><b>${r.arr} am · RIT Dubai</b><small>Main entrance, Dubai Silicon Oasis</small></div></div>
+        <div class="dr"><span class="ib">${ic('repeat',18)}</span><div class="grow"><b>Return at ${r.ret}</b><small>Same pickup point on the way back</small></div></div>
+        <div class="dr"><span class="ib">${ic('car',18)}</span><div class="grow"><b>${r.car}</b><small class="row" style="gap:7px;display:flex">${seatsHtml(r.seats, r.left)}${r.left} of ${r.seats} seats left</small></div></div>
+      </div></div>
+      <div class="label">Price &amp; rules</div>
+      <div class="card">
+        <div class="between"><div><b>Petrol share</b><div class="small muted">Pay ${r.first} after the ride · cash or transfer</div></div><div class="price"><span class="cur">AED</span>${r.price}</div></div>
+        <div style="border-top:1px solid var(--line);margin:14px 0 12px"></div>
+        <div class="between"><div class="row" style="gap:8px">${ic('clock',18)}<b class="small">Free cancellation up to ${r.notice} hours before pickup</b></div>
+          <button class="iconbtn" style="width:32px;height:32px;color:var(--ink-2)" data-a="policy" data-v="${r.id}" aria-label="Cancellation policy">${ic('info',18)}</button></div>
+        <div class="cap" style="margin:4px 0 0 26px">Later cancellations: AED ${r.price} fee paid to the driver.</div>
+      </div>
     </div>
-  </div></div>
+  </div>
   <div class="sticky-cta">
-    <button class="btn btn-secondary" style="width:auto;padding:0 16px" data-a="go" data-v="chat" aria-label="Message ${r.first}">${ic('msg',22)}</button>
+    <button class="btn btn-secondary" style="width:auto;padding:0 17px" data-a="go" data-v="chat" aria-label="Message ${r.first}">${ic('msg',22)}</button>
     ${st === 'pending' ? `<button class="btn btn-primary" disabled>${ic('clock',20)} Request sent</button>`
       : st === 'confirmed' ? `<button class="btn btn-primary" data-a="go" data-v="trip/${r.id}">View trip</button>`
       : `<button class="btn btn-primary" data-a="request" data-v="${r.id}">Request a seat · AED ${r.price}</button>`}
   </div>`;
 };
-function dayLabel(k){ const d = DAYS.find(x => x.k === k) || DAYS[2]; return `${d.k} ${d.d} ${d.m}`; }
 
 screens.trips = () => {
   const tab = S.tripsTab;
@@ -695,9 +805,9 @@ screens.trips = () => {
   if (S.persona === 'lina'){
     const appr = S.dreqs.filter(d => d.status === 'approved');
     if (tab === 'upcoming') body = `<button class="card ride" data-a="go" data-v="requests"><div class="between"><b>Driving · Wed 2 Dec</b>${statusPill('confirmed')}</div>
-      <div class="timeline"><span class="t">7:00</span><span class="line"></span><span class="t">8:55</span></div>
+      <div class="leg"><div><div class="t">7:00</div><div class="where">Al Mamzar</div></div><div class="legline"><span class="dur">1h 55m</span></div><div style="text-align:right"><div class="t">8:55</div><div class="where">RIT Dubai</div></div></div>
       <div class="foot"><span>${ic('users',14)} ${appr.length} of 3 riders confirmed</span><span>AED 10 / rider</span></div></button>`;
-    else if (tab === 'pending') body = S.dreqs.filter(d => d.status === 'new').map(d => `<button class="card ride" data-a="go" data-v="requests"><div class="row"><div class="av sm" style="background:${d.color}">${d.ini}</div><div class="grow"><b>${d.name}</b><div class="meta">wants a seat · Wed 7:00</div></div><span class="pill p-pending"><i></i>Awaiting approval</span></div></button>`).join('') || emptyBlock('No requests waiting');
+    else if (tab === 'pending') body = S.dreqs.filter(d => d.status === 'new').map(d => `<button class="card ride" data-a="go" data-v="requests"><div class="row">${av(d, 'sm')}<div class="grow"><b>${d.name}</b><div class="meta">wants a seat · Wed 7:00</div></div><span class="pill p-pending"><i></i>Awaiting approval</span></div></button>`).join('') || emptyBlock('No requests waiting');
     else body = pastCard('Mon 24 Nov','Driving · 2 riders','AED 20 received');
   } else {
     const ids = Object.keys(S.req);
@@ -707,35 +817,39 @@ screens.trips = () => {
     else body = pastCard('Mon 24 Nov','Omar Khalid · Al Taawun → RIT Dubai','AED 12 paid') + (ids.some(k => S.req[k] === 'completed') ? pastCard('Wed 2 Dec','Lina Haddad · Al Nahda → RIT Dubai', S.paid ? 'AED 10 paid' : 'AED 10 · not marked paid') : '') + (ids.some(k => S.req[k] === 'cancelled') ? `<div class="card" style="margin-top:12px"><div class="between"><b>Wed 2 Dec · Lina Haddad</b>${statusPill('cancelled')}</div><div class="meta" style="margin-top:6px">${S.lateCancel ? 'Late cancellation · AED 10 fee' : 'Cancelled in time · no fee'}</div></div>` : '');
   }
   return `${hdr('My trips', {back:false})}
-  <div class="content"><div class="pad">${tabs}<div style="height:16px"></div>${body}</div></div>${tabbar('trips')}`;
+  <div class="content has-tab"><div class="pad">${tabs}<div style="height:16px"></div>${body}</div></div>${tabbar('trips')}`;
 };
 function tripCard(r, st){
   return `<button class="card ride" data-a="go" data-v="trip/${r.id}">
     <div class="between"><b>${dayLabel(S.day)}</b>${st === 'pending' ? '<span class="pill p-pending"><i></i>Awaiting approval</span>' : statusPill(st)}</div>
-    <div class="timeline"><span class="t">${r.dep}</span><span class="line"></span><span class="t">${r.arr}</span></div>
-    <div class="row"><div class="av sm" style="background:${r.color}">${r.ini}</div><div class="grow"><b class="small">${r.name}</b><div class="meta">${ic('pin',13)} ${r.pickup}</div></div><b>AED ${r.price}</b></div>
+    <div class="leg"><div><div class="t">${r.dep}</div><div class="where">${r.pickup}</div></div><div class="legline"><span class="dur">${dur(r)}</span></div><div style="text-align:right"><div class="t">${r.arr}</div><div class="where">RIT Dubai</div></div></div>
+    <div class="foot"><span class="row" style="gap:8px">${av(r, 'sm')}<b style="color:var(--ink)">${r.name}</b></span><b style="color:var(--ink);font-size:15px">AED ${r.price}</b></div>
   </button>`;
 }
 function pastCard(d, t, s){ return `<div class="card" style="margin-top:12px"><div class="between"><b>${d}</b>${statusPill('completed')}</div><div class="meta" style="margin-top:6px">${t}</div><div class="meta">${ic('check',13)} ${s}</div></div>`; }
-function emptyBlock(t, s = ''){ return `<div class="empty"><div class="circ">${ic('trips',30)}</div><b style="color:var(--ink)">${t}</b>${s ? `<p class="small" style="margin:6px 0 0">${s}</p>` : ''}</div>`; }
+function emptyBlock(t, s = ''){ return `<div class="empty"><div class="circ">${ic('trips',34)}</div><b style="color:var(--ink)">${t}</b>${s ? `<p class="small" style="margin:6px 0 0">${s}</p>` : ''}</div>`; }
 
 function mapSvg(step){
-  // car positions along the route polyline per step
-  const pos = [[48,150],[48,150],[120,104],[170,92],[262,58]];
+  const pos = [[62,262],[62,262],[150,214],[232,170],[318,104]];
   const [cx, cy] = pos[Math.min(step, 4)];
-  return `<svg viewBox="0 0 350 190" width="100%" height="190" role="img" aria-label="Map showing the route from Al Nahda to RIT Dubai">
-    <rect width="350" height="190" fill="#E7EEEA"/>
-    <g fill="#D8E3DD"><rect x="10" y="10" width="70" height="50" rx="6"/><rect x="95" y="14" width="60" height="44" rx="6"/><rect x="190" y="110" width="80" height="60" rx="6"/><rect x="285" y="100" width="55" height="70" rx="6"/><rect x="18" y="120" width="0" height="0"/><rect x="200" y="12" width="40" height="30" rx="6"/></g>
-    <path d="M0 130 C80 120 120 80 350 40" stroke="#fff" stroke-width="14" fill="none"/>
-    <path d="M60 0 L90 190" stroke="#fff" stroke-width="9" fill="none"/><path d="M0 80 L350 95" stroke="#fff" stroke-width="7" fill="none"/>
-    <path d="M300 0 L280 190" stroke="#fff" stroke-width="7" fill="none"/>
-    <rect x="140" y="140" width="40" height="40" rx="20" fill="#CFE3F3"/>
-    <polyline points="48,150 80,128 120,104 170,92 220,74 262,58" fill="none" stroke="#0E7C66" stroke-width="4" stroke-linecap="round" stroke-dasharray="${step >= 3 ? '0' : '8 6'}"/>
-    <g transform="translate(48 150)"><circle r="9" fill="#fff" stroke="#0E7C66" stroke-width="3"/></g>
-    <g transform="translate(262 58)"><path d="M0 -22 C-9 -22 -14 -15 -14 -9 C-14 0 0 10 0 10 C0 10 14 0 14 -9 C14 -15 9 -22 0 -22Z" fill="#14201C"/><circle cy="-9" r="4.5" fill="#fff"/></g>
-    <text x="240" y="84" font-size="10" font-weight="700" fill="#4A5A55" font-family="Inter,sans-serif">RIT Dubai</text>
-    <text x="20" y="176" font-size="10" font-weight="700" fill="#4A5A55" font-family="Inter,sans-serif">Al Nahda Park gate</text>
-    ${step >= 1 ? `<g transform="translate(${cx} ${cy})" style="transition:transform .6s"><circle r="15" fill="#7C3AED" opacity=".18"/><circle r="10" fill="#7C3AED" stroke="#fff" stroke-width="2.5"/><text y="3.5" text-anchor="middle" font-size="9" font-weight="800" fill="#fff" font-family="Inter,sans-serif">LH</text></g>` : ''}
+  return `<svg viewBox="0 0 390 330" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map showing the route from Al Nahda to RIT Dubai">
+    <rect width="390" height="330" fill="#E1EAE6"/>
+    <path d="M0 0 H150 C 120 40, 70 60, 0 70 Z" fill="#C9DFEA"/><text x="18" y="30" font-size="10" font-weight="600" fill="#6B8FA3" font-family="Inter,sans-serif" font-style="italic">Creek</text>
+    <g fill="#D7E9D9"><path d="M250 210 h70 a10 10 0 0 1 10 10 v40 a10 10 0 0 1 -10 10 h-70 a10 10 0 0 1 -10 -10 v-40 a10 10 0 0 1 10 -10z"/><circle cx="96" cy="300" r="26"/></g>
+    <g fill="#D3DED9">${[[170,20,60,40],[240,24,50,30],[300,40,70,44],[20,110,60,50],[96,96,50,44],[250,120,40,40],[300,150,60,40],[180,250,50,50],[20,190,40,40],[340,230,40,60]].map(([x,y,w,h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/>`).join('')}</g>
+    <path d="M-10 300 C 90 250, 160 220, 400 70" stroke="#FFFFFF" stroke-width="22" fill="none"/>
+    <path d="M-10 300 C 90 250, 160 220, 400 70" stroke="#F6DDB0" stroke-width="12" fill="none"/>
+    <path d="M70 -10 L120 340" stroke="#fff" stroke-width="9" fill="none"/><path d="M-10 160 L400 190" stroke="#fff" stroke-width="8" fill="none"/>
+    <path d="M330 -10 L300 340" stroke="#fff" stroke-width="8" fill="none"/><path d="M180 -10 L210 340" stroke="#fff" stroke-width="6" fill="none"/>
+    <g transform="translate(206 217)"><rect x="-14" y="-8" width="28" height="16" rx="4" fill="#fff" stroke="#E0B567"/><text y="4" text-anchor="middle" font-size="9" font-weight="800" fill="#8A5A00" font-family="Inter,sans-serif">E311</text></g>
+    <polyline points="62,262 110,236 150,214 190,192 232,170 276,140 318,104" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <polyline points="62,262 110,236 150,214 190,192 232,170 276,140 318,104" fill="none" stroke="#0E6B5C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" ${step >= 3 ? '' : 'stroke-dasharray="1 10"'} />
+    <g transform="translate(62 262)"><circle r="13" fill="#fff" stroke="#0E6B5C" stroke-width="4"/><circle r="4" fill="#0E6B5C"/></g>
+    <text x="34" y="296" font-size="11" font-weight="700" fill="#2C3E39" font-family="Inter,sans-serif">Al Nahda Park gate</text>
+    <g transform="translate(318 104)"><path d="M0 -30 C-12 -30 -19 -21 -19 -12 C-19 1 0 14 0 14 C0 14 19 1 19 -12 C19 -21 12 -30 0 -30Z" fill="#0F1F1C"/><circle cy="-12" r="8" fill="#FF7A45"/></g>
+    <text x="232" y="92" font-size="11" font-weight="800" fill="#0F1F1C" font-family="'Bricolage Grotesque',Inter,sans-serif">RIT Dubai</text>
+    ${step >= 1 ? `<g transform="translate(${cx} ${cy})"><circle class="pulse" r="12" fill="#6D28D9"/><circle r="15" fill="#fff"/><circle r="12" fill="url(#lg)"/><text y="4" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff" font-family="Inter,sans-serif">LH</text></g>` : ''}
+    <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6D28D9"/><stop offset="1" stop-color="#C026D3"/></linearGradient></defs>
   </svg>`;
 }
 
@@ -746,63 +860,68 @@ screens.trip = id => {
   if (st === 'pending') return `
     ${hdr(dayLabel(S.day) + ' · ' + r.dep + ' am')}
     <div class="content"><div class="pad">
-      <div class="card" style="text-align:center;padding:26px 18px">
-        <div class="success" style="background:var(--amber-bg);color:var(--amber)">${ic('clock',38)}</div>
-        <h2>Waiting for ${r.first} to respond</h2>
-        <p class="muted small" style="margin:6px 0 0">${statusPill('pending')}</p>
+      <div class="card" style="text-align:center;padding:28px 18px">
+        <div class="success" style="background:var(--amber-bg);color:var(--amber)">${ic('clock',40)}</div>
+        <h2 style="margin-top:18px">Waiting for ${r.first} to respond</h2>
+        <p style="margin:10px 0 0">${statusPill('pending')}</p>
         <p class="muted small">We’ll notify you as soon as ${r.first} accepts. Most drivers reply within a few hours.</p>
       </div>
       <div class="card"><div class="dl">
-        <div class="dr">${ic('pin')}<div><b>${r.dep} am · ${r.pickup}</b><small>Pickup</small></div></div>
-        <div class="dr">${ic('wallet')}<div><b>AED ${r.price}</b><small>Pay after the ride</small></div></div>
+        <div class="dr"><span class="ib">${ic('pin',18)}</span><div><b>${r.dep} am · ${r.pickup}</b><small>Pickup</small></div></div>
+        <div class="dr"><span class="ib">${ic('wallet',18)}</span><div><b>AED ${r.price}</b><small>Pay after the ride</small></div></div>
       </div></div>
     </div></div>`;
   if (st === 'cancelled') return `${hdr('Trip cancelled')}<div class="content"><div class="pad">${emptyBlock('This trip was cancelled', (S.lateCancel ? 'A late-cancellation fee of AED ' + r.price + ' was added. ' : 'No fee was charged. ') + r.first + ' has been notified and the seat is open again.')}<button class="btn btn-primary" data-a="go" data-v="home">Find another ride</button></div></div>`;
   const step = S.step;
   const labels = ['Confirmed','Leaving','On the way','Picked up','Arrived'];
-  const etaTxt = ['Pickup tomorrow · 7:00 am','Lina leaves in 10 min','Lina is 12 min away','On board · arrive 8:55','Arrived at RIT Dubai'][step];
+  const eta = [['Tomorrow','Pickup at 7:00 am from ' + r.pickup], ['10 min','until Lina leaves home'], ['12 min','Lina is on the way to you'], ['8:55','Arriving at RIT Dubai'], ['Arrived','at RIT Dubai']][step];
   const pill = step === 0 ? statusPill('confirmed') : step < 4 ? statusPill('live') : statusPill('completed');
   return `
-  ${hdr(dayLabel(S.day) + ' · ' + r.dep + ' am', {right: pill})}
-  <div class="content"><div class="pad" style="padding-bottom:20px">
-    <div class="map">${mapSvg(step)}
-      <div class="eta">${ic('clock',16)} ${etaTxt}<button class="iconbtn" data-a="refreshEta" aria-label="Refresh ETA">${ic('refresh',15)}</button></div>
+  <div class="content">
+    <div class="mapwrap">${mapSvg(step)}
+      <div class="float"><button class="iconbtn" data-a="back" aria-label="Back">${ic('back',22)}</button>${pill.replace('class="pill', 'style="box-shadow:var(--sh1)" class="pill')}</div>
     </div>
-    ${step >= 1 && step < 4 ? `<div class="cap" style="margin:6px 2px 0">Location updated ${S.etaFresh ? 'just now' : '3 min ago'}</div>` : ''}
-    <div class="card" style="margin-top:14px">
-      <div class="track">${labels.map((l, i) => `<div class="st ${i < step ? 'done' : i === step ? 'cur' : ''}"><span class="b">${i < step ? ic('check',12) : ''}</span>${l}</div>`).join('')}</div>
+    <div class="eta">
+      <div class="grow"><div class="big">${eta[0]}</div><div class="small muted" style="margin-top:4px">${eta[1]}</div>
+        ${step >= 1 && step < 4 ? `<div class="cap" style="margin-top:4px">Location updated ${S.etaFresh ? 'just now' : '3 min ago'}</div>` : ''}</div>
+      <button class="iconbtn" data-a="refreshEta" aria-label="Refresh ETA">${ic('refresh',17)}</button>
     </div>
-    <div class="card">
-      <div class="row"><div class="av" style="background:${r.color}">${r.ini}</div>
-        <div class="grow"><div class="name">${r.name} <span class="vbadge">${ic('shield',16)}</span></div><div class="meta">${r.car} · ${r.plate}</div></div></div>
-      <div style="display:flex;gap:10px;margin-top:14px">
-        <button class="btn btn-secondary btn-sm" data-a="go" data-v="chat">${ic('msg',18)} Message</button>
-        <button class="btn btn-secondary btn-sm" data-a="toast" data-v="Calling Lina… (number stays hidden)">${ic('phone',18)} Call</button>
+    <div class="pad" style="padding-bottom:24px">
+      <div class="card" style="margin-top:14px">
+        <div class="track">${labels.map((l, i) => `<div class="st ${i < step ? 'done' : i === step ? 'cur' : ''}"><span class="b">${i < step ? ic('check',12) : ''}</span>${l}</div>`).join('')}</div>
       </div>
+      <div class="card">
+        <div class="row">${av(r)}
+          <div class="grow"><div class="name">${r.name} <span class="vbadge">${ic('shield',16)}</span></div><div class="meta">${r.car} · ${r.plate}</div></div></div>
+        <div style="display:flex;gap:10px;margin-top:14px">
+          <button class="btn btn-secondary btn-sm" data-a="go" data-v="chat">${ic('msg',18)} Message</button>
+          <button class="btn btn-secondary btn-sm" data-a="toast" data-v="Calling Lina… (number stays hidden)">${ic('phone',18)} Call</button>
+        </div>
+      </div>
+      <div class="card"><div class="dl">
+        <div class="dr"><span class="ib">${ic('pin',18)}</span><div class="grow"><b>${r.dep} am · ${r.pickup}</b><small>Your pickup point</small></div></div>
+        <div class="dr"><span class="ib">${ic('wallet',18)}</span><div class="grow"><b>AED ${r.price} petrol share</b><small>Pay after the ride</small></div></div>
+      </div></div>
+      ${step < 3 ? (step === 0 ? `<div class="warn" style="display:flex;margin-top:14px;padding:11px 13px;background:var(--green-bg);color:var(--green)">${ic('check',16)} Free cancellation until 3:00 am on ${dayLabel(S.day)}.</div>` : `<div class="warn" style="display:flex;margin-top:14px;padding:11px 13px">${ic('info',16)} Less than ${r.notice} hours to pickup. Cancelling now costs AED ${r.price}.</div>`) + `
+      <div style="text-align:center;margin-top:16px"><button class="link link-red" data-a="cancelTrip" data-v="${r.id}">Cancel trip</button></div>` : ''}
+      ${step === 4 ? `<button class="btn btn-primary" style="margin-top:16px" data-a="go" data-v="rate">Rate &amp; pay Lina</button>` : ''}
     </div>
-    <div class="card"><div class="dl">
-      <div class="dr">${ic('pin')}<div class="grow"><b>${r.dep} am · ${r.pickup}</b><small>Your pickup point</small></div></div>
-      <div class="dr">${ic('wallet')}<div class="grow"><b>AED ${r.price} petrol share</b><small>Pay after the ride</small></div></div>
-    </div></div>
-    ${step < 3 ? (step === 0 ? `<div class="warn" style="display:flex;margin-top:14px;padding:10px 12px;background:var(--green-bg);color:var(--green)">${ic('check',16)} Free cancellation until 3:00 am on ${dayLabel(S.day)}.</div>` : `<div class="warn" style="display:flex;margin-top:14px;padding:10px 12px">${ic('info',16)} Less than ${r.notice} hours to pickup. Cancelling now costs AED ${r.price}.</div>`) + `
-    <div style="text-align:center;margin-top:16px"><button class="link link-red" data-a="cancelTrip" data-v="${r.id}">Cancel trip</button></div>` : ''}
-    ${step === 4 ? `<button class="btn btn-primary" style="margin-top:16px" data-a="go" data-v="rate">Rate &amp; pay Lina</button>` : ''}
-  </div></div>`;
+  </div>`;
 };
 
 screens.chat = () => {
   const r = ride(activeRideId()) || RIDES[0];
   return `
-  <div class="hdr" style="border-bottom:1px solid var(--line)">
-    <div class="av sm" style="background:${r.color};margin-left:8px">${r.ini}</div>
-    <div class="grow"><div class="name small">${r.name} <span class="vbadge">${ic('shield',14)}</span></div><div class="cap" style="font-size:12px">Wed ride · 7:00 am</div></div>
+  <div class="hdr" style="background:var(--card);box-shadow:0 4px 14px rgba(6,47,41,.06);padding-left:18px">
+    ${av(r, 'sm')}
+    <div class="grow"><div class="name small" style="font-size:15px">${r.name} <span class="vbadge">${ic('shield',14)}</span></div><div class="cap" style="font-size:12px">Wed ride · 7:00 am</div></div>
     <button class="iconbtn" data-a="back" aria-label="Close">${ic('x',22)}</button>
   </div>
   <div class="content" id="msgs"><div class="msgs">
     <div class="cap" style="text-align:center;margin:4px 0 8px">Messages stay in Transit. Phone numbers are never shared.</div>
     ${S.chat.map(m => `<div class="bub ${m.who}">${esc(m.t)}<time>${m.at}</time></div>`).join('')}
   </div></div>
-  <div style="flex:none;padding:8px 12px 0;background:var(--bg)"><div class="chips" style="margin:0;padding:2px 0 6px">${['I’m at the pickup point','Running 5 min late','See you at 7!'].map(q => `<button class="chip" data-a="quick" data-v="${esc(q)}">${q}</button>`).join('')}</div></div>
+  <div style="flex:none;padding:8px 12px 0;background:var(--bg)"><div class="chips" style="margin:0;padding:2px 0 8px">${['I’m at the pickup point','Running 5 min late','See you at 7!'].map(q => `<button class="chip" data-a="quick" data-v="${esc(q)}">${q}</button>`).join('')}</div></div>
   <div class="composer"><input class="input" id="chatIn" placeholder="Message ${r.first}…"><button class="sendbtn" data-a="send" aria-label="Send">${ic('send',18)}</button></div>`;
 };
 
@@ -811,27 +930,33 @@ screens.offer = () => {
   const times = ['06:30','06:45','07:00','07:15','07:30','07:45','08:00','08:15','08:30'];
   return `
   ${hdr('Offer a ride')}
-  <div class="content"><div class="pad" style="padding-bottom:24px">
+  <div class="content"><div class="pad" style="padding-bottom:28px">
     ${o.error ? `<div class="errbar" role="alert">${ic('alert',18)} Please fix the errors below.</div>` : ''}
     <div class="label" style="margin-top:4px">Route</div>
-    <div class="field"><label>Leaving from</label><select class="input" data-in="offer.from">${AREAS.map(a => `<option ${a === o.from ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
-    <div class="field"><label>Going to</label><div class="input-wrap"><input class="input" value="RIT Dubai · Dubai Silicon Oasis" disabled><span class="iconbtn" style="color:var(--ink-3)">${ic('lock',18)}</span></div></div>
-    <div class="label">When</div>
-    <div class="field"><label>Repeat every</label><div class="wk">${DAYS.map(d => `<button class="${o.days.includes(d.k) ? 'on' : ''}" data-a="offerDay" data-v="${d.k}">${d.k}</button>`).join('')}</div></div>
-    <div style="display:flex;gap:12px">
-      <div class="field grow"><label>Departure</label><select class="input" data-in="offer.dep">${times.map(t => `<option ${t === o.dep ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
-      <div class="field grow"><label>Arrive (approx.)</label><input class="input" value="${arriveApprox(o.dep)}" disabled></div>
+    <div class="card">
+      <div class="field"><label>Leaving from</label><select class="input" data-in="offer.from">${AREAS.map(a => `<option ${a === o.from ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
+      <div class="field" style="margin:0"><label>Going to</label><div class="input-wrap"><input class="input" value="RIT Dubai · Dubai Silicon Oasis" disabled><span class="iconbtn" style="color:var(--ink-3)">${ic('lock',18)}</span></div></div>
     </div>
-    <div class="between" style="margin-bottom:14px"><b class="small">Also drive back from campus</b><label class="toggle"><input type="checkbox" ${o.ret ? 'checked' : ''} data-a="offerRet"><span></span></label></div>
-    ${o.ret ? `<div class="field"><label>Return departure</label><select class="input" data-in="offer.retTime">${['15:00','15:30','16:00','16:30','17:00','17:30'].map(t => `<option ${t === o.retTime ? 'selected' : ''}>${t}</option>`).join('')}</select></div>` : ''}
+    <div class="label">When</div>
+    <div class="card">
+      <div class="field"><label>Repeat every</label><div class="wk">${DAYS.map(d => `<button class="${o.days.includes(d.k) ? 'on' : ''}" data-a="offerDay" data-v="${d.k}">${d.k}</button>`).join('')}</div></div>
+      <div style="display:flex;gap:12px">
+        <div class="field grow"><label>Departure</label><select class="input" data-in="offer.dep">${times.map(t => `<option ${t === o.dep ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+        <div class="field grow"><label>Arrive (approx.)</label><input class="input" value="${arriveApprox(o.dep)}" disabled></div>
+      </div>
+      <div class="between" style="margin-bottom:${o.ret ? '14px' : '0'}"><b class="small">Also drive back from campus</b><label class="toggle"><input type="checkbox" ${o.ret ? 'checked' : ''} data-a="offerRet"><span></span></label></div>
+      ${o.ret ? `<div class="field" style="margin:0"><label>Return departure</label><select class="input" data-in="offer.retTime">${['15:00','15:30','16:00','16:30','17:00','17:30'].map(t => `<option ${t === o.retTime ? 'selected' : ''}>${t}</option>`).join('')}</select></div>` : ''}
+    </div>
     <div class="label">Seats &amp; price</div>
-    <div class="between field"><b class="small">Seats available</b><div class="stepper"><button data-a="seats" data-v="-1" aria-label="Fewer seats">−</button><span>${o.seats}</span><button data-a="seats" data-v="1" aria-label="More seats">+</button></div></div>
-    <div class="field"><label>Contribution per rider, per trip</label>
-      <div class="input-wrap"><span class="prefix">AED</span><input class="input" style="padding-left:56px" value="${esc(o.price)}" data-in="offer.price" inputmode="numeric"></div>
-      <div class="help">Suggested: AED 10</div></div>
-    <div class="field"><label>Cancellation notice</label><select class="input" data-in="offer.notice">${['4 hours','6 hours','12 hours','24 hours'].map(n => `<option ${n === o.notice ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-    <div class="between" style="margin-bottom:22px"><div><b class="small">Women riders only</b></div><label class="toggle"><input type="checkbox" ${o.women ? 'checked' : ''} data-a="offerWomen"><span></span></label></div>
-    <button class="btn btn-primary" data-a="postRide">Post ride</button>
+    <div class="card">
+      <div class="between field"><b class="small">Seats available</b><div class="stepper"><button data-a="seats" data-v="-1" aria-label="Fewer seats">−</button><span>${o.seats}</span><button data-a="seats" data-v="1" aria-label="More seats">+</button></div></div>
+      <div class="field"><label>Contribution per rider, per trip</label>
+        <div class="input-wrap"><span class="prefix">AED</span><input class="input" style="padding-left:58px" value="${esc(o.price)}" data-in="offer.price" inputmode="numeric"></div>
+        <div class="help">Suggested: AED 10</div></div>
+      <div class="field"><label>Cancellation notice</label><select class="input" data-in="offer.notice">${['4 hours','6 hours','12 hours','24 hours'].map(n => `<option ${n === o.notice ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+      <div class="between"><b class="small">Women riders only</b><label class="toggle"><input type="checkbox" ${o.women ? 'checked' : ''} data-a="offerWomen"><span></span></label></div>
+    </div>
+    <button class="btn btn-primary" style="margin-top:22px" data-a="postRide">Post ride</button>
   </div></div>`;
 };
 function arriveApprox(dep){ const [h, m] = dep.split(':').map(Number); const t = h * 60 + m + 115; return `≈ ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; }
@@ -841,21 +966,22 @@ screens.requests = () => {
   const list = S.dreqs.filter(d => d.status !== 'declined');
   return `
   ${hdr('Ride requests')}
-  <div class="content"><div class="pad" style="padding-bottom:20px">
-    <div class="card" style="background:var(--primary-50);border-color:var(--primary-100)">
-      <div class="between"><div><b>Wed 2 Dec · 7:00 am</b><div class="meta">Al Mamzar → RIT Dubai · AED 10</div></div>
-      <div style="text-align:right"><b style="font-size:20px">${appr}/3</b><div class="cap" style="font-size:12px;color:var(--ink-2)">seats filled</div></div></div>
+  <div class="content"><div class="pad" style="padding-bottom:24px">
+    <div class="darkcard">
+      <div class="between"><div><b style="font-size:16px">Wed 2 Dec · 7:00 am</b><div class="small muted">Al Mamzar → RIT Dubai · AED 10</div></div>
+      <div style="text-align:right"><b style="font-family:var(--display);font-size:30px;line-height:1">${appr}<span style="opacity:.5">/3</span></b><div class="small muted">seats filled</div></div></div>
+      <div class="bar"><i style="width:${appr / 3 * 100}%"></i></div>
     </div>
     <div class="label">${list.filter(d => d.status === 'new').length} waiting for you</div>
     ${list.length ? list.map(d => `
       <div class="card">
-        <div class="row"><div class="av" style="background:${d.color}">${d.ini}</div>
+        <div class="row">${av(d)}
           <div class="grow"><div class="name">${d.name} <span class="vbadge">${ic('shield',16)}</span></div>
             <div class="meta">${d.year}</div>
-            <div class="meta">${d.rating ? `${starIc()} <b style="color:var(--ink)">${d.rating}</b> · ${d.rides} rides` : '<span class="pill p-live" style="height:20px">New member</span>'}</div></div></div>
+            <div class="meta">${d.rating ? `${starIc()} <b style="color:var(--ink)">${d.rating}</b> · ${d.rides} rides` : '<span class="pill p-live" style="height:22px">New member</span>'}</div></div></div>
         <div class="dl" style="margin-top:6px">
-          <div class="dr">${ic('pin',18)}<div><b class="small">${d.area}</b><small>${d.away}</small></div></div>
-          ${d.note ? `<div class="dr">${ic('msg',18)}<div class="small muted">“${esc(d.note)}”</div></div>` : ''}
+          <div class="dr"><span class="ib">${ic('pin',17)}</span><div><b class="small">${d.area}</b><small>${d.away}</small></div></div>
+          ${d.note ? `<div class="dr"><span class="ib">${ic('msg',17)}</span><div class="small muted">“${esc(d.note)}”</div></div>` : ''}
         </div>
         ${d.status === 'approved' ? `<div class="pill p-confirmed" style="margin-top:8px">${ic('check',13)} Approved · ${d.name.split(' ')[0]} has been notified</div>`
           : `<div style="display:flex;gap:10px;margin-top:10px"><button class="btn btn-secondary btn-sm" data-a="decline" data-v="${d.id}">Decline</button><button class="btn btn-primary btn-sm" data-a="approve" data-v="${d.id}">Approve</button></div>`}
@@ -868,17 +994,17 @@ screens.rate = () => {
   return `
   ${hdr('Trip complete')}
   <div class="content"><div class="pad" style="padding-bottom:20px;text-align:center">
-    <div class="success">${ic('check',42)}</div>
-    <h2>You’ve arrived at RIT Dubai</h2>
+    <div class="success" style="margin-top:18px">${ic('check',44)}</div>
+    <h2 style="margin-top:20px">You’ve arrived at RIT Dubai</h2>
     <p class="muted small" style="margin:6px 0 0">Wed 2 Dec · 7:00 → 8:52 am · with ${r.name}</p>
-    <div class="card" style="text-align:left;margin-top:20px">
-      <div class="between"><b>Pay ${r.first}</b><div class="price">AED ${r.price}</div></div>
+    <div class="card" style="text-align:left;margin-top:22px">
+      <div class="between"><b>Pay ${r.first}</b><div class="price"><span class="cur">AED</span>${r.price}</div></div>
       <div class="seg" style="margin-top:14px">${['Cash','Bank transfer'].map(p => `<button class="${S.payBy === p ? 'on' : ''}" data-a="payBy" data-v="${p}">${ic(p === 'Cash' ? 'cash' : 'bank',18)} ${p}</button>`).join('')}</div>
       <label class="check" style="margin-top:14px"><input type="checkbox" ${S.paid ? 'checked' : ''} data-a="paid"> I’ve paid ${r.first} AED ${r.price}</label>
     </div>
     <div class="card" style="margin-top:12px">
-      <b>How was your ride with ${r.first}?</b>
-      <div class="stars" style="margin:12px 0">${[1,2,3,4,5].map(n => `<button class="${S.rating >= n ? 'on' : ''}" data-a="rate" data-v="${n}" aria-label="${n} star"><svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor">${I.star}</svg></button>`).join('')}</div>
+      <h3>How was your ride with ${r.first}?</h3>
+      <div class="stars" style="margin:14px 0">${[1,2,3,4,5].map(n => `<button class="${S.rating >= n ? 'on' : ''}" data-a="rate" data-v="${n}" aria-label="${n} star"><svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor">${I.star}</svg></button>`).join('')}</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">${['On time','Safe driving','Friendly','Clean car'].map(t => `<button class="tagbtn ${S.tags.includes(t) ? 'on' : ''}" data-a="tag" data-v="${t}">${t}</button>`).join('')}</div>
     </div>
   </div></div>
@@ -888,8 +1014,8 @@ screens.rate = () => {
 screens.notifications = () => {
   const tone = t => ({green:'background:var(--green-bg);color:var(--green)', amber:'background:var(--amber-bg);color:var(--amber)', blue:'background:var(--blue-bg);color:var(--blue)', red:'background:var(--red-bg);color:var(--red)'}[t]);
   return `
-  ${hdr('Notifications', {right: unreadCount() ? '<button class="link small" data-a="readAll" style="padding-right:8px">Mark all read</button>' : ''})}
-  <div class="content"><div class="pad">
+  ${hdr('Notifications', {right: unreadCount() ? '<button class="link small" data-a="readAll" style="padding-right:4px">Mark all read</button>' : ''})}
+  <div class="content"><div class="pad" style="padding-bottom:20px">
     ${S.notifs.length ? S.notifs.map(n => `<div class="notif ${n.unread ? 'unread' : ''}" data-a="openNotif" data-v="${n.id}">
       <div class="ni" style="${tone(n.tone)}">${ic(n.ic,20)}</div>
       <div class="grow"><b class="small">${esc(n.t)}</b><div class="small muted">${esc(n.s)}</div></div><span class="cap">${n.at}</span></div>`).join('') : emptyBlock('You’re all caught up')}
@@ -899,34 +1025,37 @@ screens.notifications = () => {
 screens.profile = () => {
   const p = me(), st = S.setup;
   return `
-  ${hdr('Profile', {back:false})}
-  <div class="content"><div class="pad" style="padding-bottom:20px">
-    <div class="card row">
-      <div class="av lg" style="background:${p.color};width:64px;height:64px;font-size:22px">${p.ini}</div>
-      <div class="grow"><h2>${p.name}</h2><div class="small muted">${p.year}</div>
-        <div style="margin-top:6px"><span class="pill p-confirmed">${ic('shield',13)} Verified · rit.edu</span></div></div>
+  <div class="content has-tab">
+    <div class="band" style="padding-bottom:66px">
+      ${bandArt(240)}
+      <div style="padding:8px 0 4px"><h1 style="font-size:26px">Profile</h1></div>
+      <div class="row" style="margin-top:14px;gap:16px">${av(p, 'md')}
+        <div class="grow"><h2 style="font-size:22px">${p.name}</h2><div class="small muted">${p.year}</div>
+          <div style="margin-top:8px"><span class="pill on-dark">${ic('shield',13)} Verified · rit.edu</span></div></div></div>
     </div>
-    <div style="display:flex;gap:12px;margin-top:12px">
-      <div class="card grow" style="text-align:center;margin:0"><b style="font-size:20px">${p.rides}</b><div class="cap" style="font-size:12px">rides</div></div>
-      <div class="card grow" style="text-align:center;margin:0"><b style="font-size:20px">${starIc(16)} ${p.rating}</b><div class="cap" style="font-size:12px">rating</div></div>
-      <div class="card grow" style="text-align:center;margin:0"><b style="font-size:20px">0</b><div class="cap" style="font-size:12px">late cancels</div></div>
+    <div class="pad" style="padding-bottom:20px">
+      <div class="card lift tiles" style="padding:16px 8px">
+        <div><b>${p.rides}</b><span>rides</span></div>
+        <div><b>${p.rating}</b><span>rating</span></div>
+        <div><b>0</b><span>late cancels</span></div>
+      </div>
+      <div class="label">My commute</div>
+      <div class="card" style="padding:2px 16px">
+        <button class="listrow" data-a="go" data-v="setup"><span class="ib">${ic('pin',18)}</span><div class="grow"><b class="small">${esc(st.area)}</b><div class="cap" style="font-size:12px">Home area</div></div>${ic('chev',18)}</button>
+        <button class="listrow" data-a="go" data-v="setup"><span class="ib">${ic('cal',18)}</span><div class="grow"><b class="small">${st.days.join(', ')} · ${st.arrive}–${st.leave}</b><div class="cap" style="font-size:12px">Timetable</div></div>${ic('chev',18)}</button>
+        ${S.persona === 'lina' ? `<button class="listrow" data-a="toast" data-v="Car details: White Toyota Corolla, 3 seats."><span class="ib">${ic('car',18)}</span><div class="grow"><b class="small">White Toyota Corolla</b><div class="cap" style="font-size:12px">Your car · 3 seats</div></div>${ic('chev',18)}</button>` : ''}
+      </div>
+      <div class="label">Preferences</div>
+      <div class="card" style="padding:2px 16px">
+        <div class="listrow" style="cursor:default"><span class="ib">${ic('user',18)}</span><div class="grow"><b class="small">Women-only rides</b></div><label class="toggle"><input type="checkbox" ${st.women ? 'checked' : ''} data-a="setupWomen"><span></span></label></div>
+        <div class="listrow" style="cursor:default"><span class="ib">${ic('clock',18)}</span><div class="grow"><b class="small">Cancellation notice I need</b></div><b class="small muted">${st.notice}</b></div>
+      </div>
+      <div class="card" style="padding:2px 16px;margin-top:12px">
+        <button class="listrow" disabled><span class="ib">${ic('help',18)}</span><div class="grow"><b class="small">Help &amp; support</b><div class="cap" style="font-size:12px">Coming soon</div></div></button>
+        <button class="listrow" data-a="logout" style="color:var(--red)"><span class="ib" style="background:var(--red-bg);color:var(--red)">${ic('logout',18)}</span><div class="grow"><b class="small">Log out</b></div></button>
+      </div>
     </div>
-    <div class="label">My commute</div>
-    <div class="card" style="padding:0 16px">
-      <button class="listrow" data-a="go" data-v="setup">${ic('pin')}<div class="grow"><b class="small">${esc(st.area)}</b><div class="cap" style="font-size:12px">Home area</div></div>${ic('chev',18)}</button>
-      <button class="listrow" data-a="go" data-v="setup">${ic('cal')}<div class="grow"><b class="small">${st.days.join(', ')} · ${st.arrive}–${st.leave}</b><div class="cap" style="font-size:12px">Timetable</div></div>${ic('chev',18)}</button>
-      ${S.persona === 'lina' ? `<button class="listrow" data-a="toast" data-v="Car details: White Toyota Corolla, 3 seats.">${ic('car')}<div class="grow"><b class="small">White Toyota Corolla</b><div class="cap" style="font-size:12px">Your car · 3 seats</div></div>${ic('chev',18)}</button>` : ''}
-    </div>
-    <div class="label">Preferences</div>
-    <div class="card" style="padding:0 16px">
-      <div class="listrow" style="cursor:default">${ic('user')}<div class="grow"><b class="small">Women-only rides</b></div><label class="toggle"><input type="checkbox" ${st.women ? 'checked' : ''} data-a="setupWomen"><span></span></label></div>
-      <div class="listrow" style="cursor:default">${ic('clock')}<div class="grow"><b class="small">Cancellation notice I need</b></div><b class="small muted">${st.notice}</b></div>
-    </div>
-    <div class="card" style="padding:0 16px;margin-top:12px">
-      <button class="listrow" disabled>${ic('help')}<div class="grow"><b class="small">Help &amp; support</b><div class="cap" style="font-size:12px">Coming soon</div></div></button>
-      <button class="listrow" data-a="logout" style="color:var(--red)">${ic('logout')}<div class="grow"><b class="small">Log out</b></div></button>
-    </div>
-  </div></div>
+  </div>
   ${tabbar('profile')}`;
 };
 
@@ -937,7 +1066,7 @@ function closeOverlay(){ document.getElementById('overlay').innerHTML = ''; }
 let toastT;
 function toast(msg){
   const el = document.getElementById('toast');
-  el.innerHTML = `<div class="toast">${ic('check',18)}<span>${esc(msg)}</span></div>`;
+  el.innerHTML = `<div class="toast"><span class="tk">${ic('check',14)}</span><span>${esc(msg)}</span></div>`;
   clearTimeout(toastT); toastT = setTimeout(() => el.innerHTML = '', 2600);
 }
 let bannerT;
@@ -946,25 +1075,20 @@ function banner(title, sub, route){
   el.innerHTML = `<div class="banner" data-a="go" data-v="${route}"><div class="appic">${ic('car',20)}</div><div class="grow"><b class="small">${esc(title)}</b><div class="small muted">${esc(sub)}</div></div><span class="cap">now</span></div>`;
   clearTimeout(bannerT); bannerT = setTimeout(() => el.innerHTML = '', 4200);
 }
-function requestSheet(id){
-  const r = ride(id);
-  S._reqDraft = {id, pick:0, repeat:false, agree:false};
-  renderSheet();
-}
+function requestSheet(id){ S._reqDraft = {id, pick:0, repeat:false, agree:false}; renderSheet(); }
 function renderSheet(){
   const d = S._reqDraft, r = ride(d.id);
   const cutoff = r.notice === 4 ? '3:00 am' : '1:00 am';
   openSheet(`
-    <h2>Request a seat</h2>
-    <p class="small muted" style="margin:4px 0 16px">${r.name} · ${dayLabel(S.day)}</p>
-    <div class="label" style="margin-top:0">Pickup point</div>
+    <div class="row" style="margin-bottom:6px">${av(r, 'sm')}<div><h2>Request a seat</h2><div class="small muted">${r.name} · ${dayLabel(S.day)}</div></div></div>
+    <div class="label">Pickup point</div>
     ${[[r.pickup, r.dep], [r.pickup2, r.dep2]].map(([p, t], i) => `<label class="opt ${d.pick === i ? 'on' : ''}"><input type="radio" name="pk" ${d.pick === i ? 'checked' : ''} data-a="pick" data-v="${i}"><div class="grow"><b class="small">${p}</b><div class="cap" style="font-size:12px">${t} am</div></div></label>`).join('')}
-    <label class="check" style="margin:6px 0 4px"><input type="checkbox" ${d.repeat ? 'checked' : ''} data-a="repeatReq"> Ask for every ${S.day} this semester</label>
+    <label class="check" style="margin:8px 0 4px"><input type="checkbox" ${d.repeat ? 'checked' : ''} data-a="repeatReq"> Ask for every ${S.day} this semester</label>
     <div class="label">Summary</div>
     <div class="sumrow"><span class="muted">Petrol share</span><b>AED ${r.price}</b></div>
     <div class="sumrow"><span class="muted">Pay</span><b>After the ride</b></div>
     <div class="sumrow"><span class="muted">Free cancellation until</span><b>${cutoff}, ${dayLabel(S.day)}</b></div>
-    <label class="check" style="margin:16px 0"><input type="checkbox" ${d.agree ? 'checked' : ''} data-a="agree"> I understand the ${r.notice}-hour cancellation rule and the AED ${r.price} late fee.</label>
+    <label class="check" style="margin:16px 0;padding:12px;background:var(--grey-bg);border-radius:14px"><input type="checkbox" ${d.agree ? 'checked' : ''} data-a="agree"> I understand the ${r.notice}-hour cancellation rule and the AED ${r.price} late fee.</label>
     <button class="btn btn-primary" data-a="sendRequest" ${d.agree ? '' : 'disabled'}>Send request</button>
   `);
 }
@@ -984,6 +1108,9 @@ function render(){
   const sameRoute = lastRoute === route;
   const sc = sameRoute ? (app.querySelector('.content') || {}).scrollTop : 0;
   app.innerHTML = fn(arg);
+  const scr = document.getElementById('screen');
+  scr.classList.toggle('dark-top', DARK_TOP.includes(name));
+  scr.classList.toggle('map-top', name === 'trip' && !['pending','cancelled'].includes(S.req[arg || activeRideId()]));
   const c = app.querySelector('.content');
   if (c && sc) c.scrollTop = sc;
   if (name === 'chat' && c) c.scrollTop = c.scrollHeight;
@@ -1023,9 +1150,9 @@ const A = {
   pickArea: () => openSheet(`<h2>Pickup area</h2><p class="small muted" style="margin:4px 0 14px">Saved from your profile</p>${AREAS.map(a => `<label class="opt ${a === S.from ? 'on' : ''}"><input type="radio" name="ar" ${a === S.from ? 'checked' : ''} data-a="setFrom" data-v="${a}"><b class="small">${a}</b></label>`).join('')}`),
   setFrom: v => { S.from = v; closeOverlay(); render(); },
   policy: v => { const r = ride(v); openSheet(`<h2>Cancellation rule</h2><div class="dl" style="margin-top:10px">
-      <div class="dr">${ic('check')}<div><b>More than ${r.notice} hours before pickup</b><small>Cancel for free. ${r.first} gets notified straight away.</small></div></div>
-      <div class="dr">${ic('alert')}<div><b>Less than ${r.notice} hours before pickup</b><small>AED ${r.price} late fee, paid to the driver for the empty seat.</small></div></div>
-      <div class="dr">${ic('car')}<div><b>If the driver cancels late</b><small>Their rating shows the late cancel, and we suggest other rides on your route.</small></div></div></div>
+      <div class="dr"><span class="ib">${ic('check',18)}</span><div><b>More than ${r.notice} hours before pickup</b><small>Cancel for free. ${r.first} gets notified straight away.</small></div></div>
+      <div class="dr"><span class="ib" style="background:var(--amber-bg);color:var(--amber)">${ic('alert',18)}</span><div><b>Less than ${r.notice} hours before pickup</b><small>AED ${r.price} late fee, paid to the driver for the empty seat.</small></div></div>
+      <div class="dr"><span class="ib">${ic('car',18)}</span><div><b>If the driver cancels late</b><small>Their rating shows the late cancel, and we suggest other rides on your route.</small></div></div></div>
       <button class="btn btn-secondary" style="margin-top:12px" data-a="closeOverlay">Got it</button>`); },
   closeOverlay: (v, el, ev) => { if (el.dataset.self && ev.target !== el) return; closeOverlay(); },
   request: v => requestSheet(v),
@@ -1042,7 +1169,7 @@ const A = {
   tripsTab: v => { S.tripsTab = v; render(); },
   refreshEta: () => { S.etaFresh = true; render(); },
   cancelTrip: v => { const r = ride(v); const late = S.step > 0; openDialog(`
-      <div class="success" style="width:60px;height:60px;background:var(--red-bg);color:var(--red);margin:0 0 12px">${ic('alert',28)}</div>
+      <div class="success" style="width:64px;height:64px;background:var(--red-bg);color:var(--red);margin:0 0 14px">${ic('alert',28)}</div>
       <h2>Cancel this trip?</h2>
       <p class="muted small" style="margin:8px 0 0">${late ? `It’s less than ${r.notice} hours before pickup, so a <b style="color:var(--ink)">AED ${r.price} late fee</b> applies.` : `You’re still more than ${r.notice} hours before pickup, so there’s no fee.`} ${r.first} will be notified.</p>
       <div class="btns"><button class="btn btn-secondary btn-sm" data-a="closeOverlay">Cancel</button><button class="btn btn-danger btn-sm" data-a="confirmCancel" data-v="${v}">Confirm</button></div>`); },
@@ -1142,6 +1269,7 @@ function demo(kind, v){
     'login-error': () => { S.loginError = true; return 'login'; },
     'home-empty': () => { S.day = 'Fri'; return 'home'; },
     'home-women': () => { S.filters.women = true; return 'home'; },
+    'home-confirmed': () => { S.req.lina = 'confirmed'; return 'home'; },
     'request-sheet': () => { setTimeout(() => { requestSheet('lina'); S._reqDraft.agree = true; renderSheet(); }, 30); return 'ride/lina'; },
     'pending': () => { S.req.lina = 'pending'; return 'ride/lina'; },
     'trips': () => { S.req.lina = 'confirmed'; return 'trips'; },
