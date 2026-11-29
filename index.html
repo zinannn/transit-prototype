@@ -54,6 +54,7 @@ body{background:radial-gradient(900px 600px at 50% 40%, var(--page-glow), transp
   --display:"Bricolage Grotesque", Inter, system-ui, sans-serif;
   --sh1:0 1px 2px rgba(6,47,41,.05),0 6px 18px rgba(6,47,41,.07);
   --sh2:0 14px 36px rgba(6,47,41,.18);
+  color-scheme:light;
   position:relative;width:100%;height:100%;border-radius:43px;overflow:hidden;background:var(--bg);color:var(--ink);
   display:flex;flex-direction:column;font-size:15px;line-height:1.4
 }
@@ -326,6 +327,28 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .bar i{display:block;height:100%;background:var(--sun);border-radius:4px;transition:width .3s}
 .secthead{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0 12px}
 
+
+:where(.screen) button{color:inherit}
+/* per-day timetable */
+.tthead{display:flex;gap:8px;font-size:11px;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em;padding:6px 0 2px}
+.ttrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.ttrow .ttday{width:38px;font-size:14px}
+.ttrow.off .ttday{color:var(--ink-3)}
+.tsel{flex:1;min-width:0;height:42px;padding:0 24px 0 10px;font-size:14px;border-radius:12px;background-position:right 6px center}
+.toggle.sm{width:42px;height:26px}
+.toggle.sm span::after{width:20px;height:20px}
+.toggle.sm input:checked + span::after{transform:translateX(16px)}
+.ttnote{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2);margin:-4px 0 12px}
+.fit{display:flex;gap:10px;align-items:flex-start;background:var(--brand-50);color:var(--brand-d);border-radius:16px;padding:12px 14px;margin-top:14px}
+.fit .muted{color:var(--ink-2)}
+.weekseats{display:flex;gap:8px}
+.ws{flex:1;border:0;border-radius:14px;background:var(--grey-bg);padding:8px 4px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
+.ws span{font-size:11px;font-weight:700;color:var(--ink-2);text-transform:uppercase}
+.ws b{font-family:var(--display);font-size:17px}
+.daytabs{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+.daytabs button{border:1px solid rgba(255,255,255,.22);background:transparent;color:rgba(255,255,255,.8);border-radius:12px;height:32px;padding:0 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.daytabs button.on{background:#fff;color:var(--ink);border-color:#fff}
+
 /* Responsive: on small screens the phone becomes the page */
 @media (max-width:720px){
   .stage{flex-direction:column;padding:0;gap:0}
@@ -356,7 +379,7 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
   <aside class="demo" aria-label="Prototype controls">
     <details open>
       <summary>Prototype controls</summary>
-      <p style="margin-top:8px">Presenter panel, not part of the app design. Use it to switch persona, jump to a screen or fake events. A sent request is accepted automatically after about 9 seconds, or straight away with “Driver accepts request”.</p>
+      <p style="margin-top:8px">Presenter panel, not part of the app design. Both accounts share one world: what Sara does shows up on Lina’s phone and the other way round. Switch persona to see the other side. Other drivers (Omar, Aisha…) answer on their own.</p>
       <h3>Persona</h3>
       <div class="row" id="demo-persona">
         <button data-demo="persona" data-v="sara">Sara: rider</button>
@@ -380,8 +403,9 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
       </div>
       <h3>Simulate</h3>
       <div class="row">
-        <button data-demo="accept">Driver accepts request</button>
+        <button data-demo="accept">Lina accepts Sara’s request</button>
         <button data-demo="advance">Advance trip one step</button>
+        <button data-demo="npc">New student asks Lina</button>
         <button data-demo="reset">Reset prototype</button>
       </div>
     </details>
@@ -391,7 +415,9 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 <script>
 /* =========================================================
    Transit: high-fidelity interactive prototype
-   Plain HTML/CSS/JS. State lives in memory; internal router.
+   One shared "world" (rides, requests, chats, notifications,
+   timetables) that both accounts read and write. Switching
+   persona only changes whose phone you are looking at.
    ========================================================= */
 
 // ---------- Icons (24px stroke set) ----------
@@ -428,92 +454,208 @@ const I = {
   school:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',
   inbox:'<path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.6A8 8 0 1 1 21 12z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>',
   cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
-  bank:'<path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/>',
-  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'
+  bank:'<path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/>'
 };
 const ic = (n, s = 20, cls = '') => `<svg class="ic ${cls}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n] || ''}</svg>`;
 const starIc = (s = 14) => `<svg class="ic star" width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${I.star}</svg>`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const av = (p, cls = '') => `<div class="av ${cls}" style="background:linear-gradient(140deg, ${p.color} 0%, ${p.color2} 100%)">${p.ini}</div>`;
 
-// ---------- Data ----------
+// ---------- Static data ----------
 const DAYS = [
   {k:'Mon', d:30, m:'Nov'}, {k:'Tue', d:1, m:'Dec'}, {k:'Wed', d:2, m:'Dec'}, {k:'Thu', d:3, m:'Dec'}, {k:'Fri', d:4, m:'Dec'}
 ];
-const RIDES = [
-  {id:'lina', name:'Lina Haddad', first:'Lina', ini:'LH', color:'#6D28D9', color2:'#C026D3', gender:'F', year:'3rd year · Computing Security', rating:4.8, trips:32, exp:'2 yrs driving',
-   pickup:'Al Nahda Park gate', pickup2:'Sahara Centre (bus stop)', area:'Al Nahda, Sharjah', dep:'7:00', dep2:'7:10', arr:'8:55', arrMin:535, price:10, seats:3, left:2, notice:4,
-   car:'White Toyota Corolla', plate:'Sharjah 3 · 45821', ret:'4:30 pm', match:96, mutual:2, days:['Mon','Wed','Thu']},
-  {id:'omar', name:'Omar Khalid', first:'Omar', ini:'OK', color:'#0369A1', color2:'#22D3EE', gender:'M', year:'4th year · Mechanical Eng.', rating:4.6, trips:51, exp:'3 yrs driving',
-   pickup:'Al Taawun Mall', pickup2:'Al Khan Corniche', area:'Al Taawun, Sharjah', dep:'7:15', dep2:'7:20', arr:'8:40', arrMin:520, price:12, seats:3, left:1, notice:6,
-   car:'Grey Nissan Altima', plate:'Sharjah 1 · 20977', ret:'5:00 pm', match:88, mutual:0, days:['Mon','Tue','Wed','Thu']},
-  {id:'aisha', name:'Aisha Rahman', first:'Aisha', ini:'AR', color:'#BE185D', color2:'#FB7185', gender:'F', year:'2nd year · Computing & IT', rating:4.9, trips:14, exp:'1 yr driving',
-   pickup:'Sahara Centre (bus stop)', pickup2:'Al Nahda Park gate', area:'Al Nahda, Sharjah', dep:'7:30', dep2:'7:35', arr:'9:20', arrMin:560, price:8, seats:3, left:3, notice:4,
-   car:'Red Kia Picanto', plate:'Sharjah 2 · 61130', ret:'3:30 pm', match:71, mutual:1, days:['Mon','Tue','Wed','Thu']},
-  {id:'yousef', name:'Yousef Ali', first:'Yousef', ini:'YA', color:'#B45309', color2:'#FBBF24', gender:'M', year:'3rd year · Electrical Eng.', rating:4.7, trips:22, exp:'4 yrs driving',
-   pickup:'Al Qasimia', pickup2:'Al Qasimia', area:'Al Qasimia, Sharjah', dep:'6:50', dep2:'6:55', arr:'8:30', arrMin:510, price:10, seats:2, left:0, notice:4,
-   car:'Black Honda Civic', plate:'Sharjah 3 · 11872', ret:'4:00 pm', match:90, mutual:0, days:['Mon','Tue','Wed','Thu']}
-];
-const AREAS = ['Al Nahda, Sharjah','Al Majaz, Sharjah','Al Taawun, Sharjah','Ajman Downtown','Al Mamzar, Dubai','Ras Al Khaimah City','Abu Dhabi, Khalifa City'];
-const PERSONAS = {
-  sara:{name:'Sara Al Hashimi', first:'Sara', ini:'SA', color:'#0E6B5C', color2:'#2DD4BF', email:'sara.alhashimi@rit.edu', year:'2nd year · Electrical Eng.', area:'Al Nahda, Sharjah', rating:4.7, rides:12},
-  lina:{name:'Lina Haddad', first:'Lina', ini:'LH', color:'#6D28D9', color2:'#C026D3', email:'lina.haddad@rit.edu', year:'3rd year · Computing Security', area:'Al Mamzar, Dubai', rating:4.8, rides:32}
+const AREAS = ['Al Nahda, Sharjah','Al Majaz, Sharjah','Al Taawun, Sharjah','Al Qasimia, Sharjah','Al Mamzar, Dubai','Ajman Downtown','Ras Al Khaimah City','Abu Dhabi, Khalifa City'];
+const PICKUPS = {
+  'Al Nahda, Sharjah':['Al Nahda Park gate','Sahara Centre (bus stop)'], 'Al Majaz, Sharjah':['Al Majaz Waterfront','Al Majaz Park'],
+  'Al Taawun, Sharjah':['Al Taawun Mall','Al Khan Corniche'], 'Al Qasimia, Sharjah':['Al Qasimia','Al Majaz Waterfront'],
+  'Al Mamzar, Dubai':['Al Mamzar Beach Park gate','Al Nahda Park gate'], 'Ajman Downtown':['Ajman City Centre','Al Nuaimiya Towers'],
+  'Ras Al Khaimah City':['RAK Mall','Al Nakheel'], 'Abu Dhabi, Khalifa City':['Khalifa City Park','Masdar City gate']
 };
+const NEAR = {'Al Mamzar, Dubai':['Al Nahda, Sharjah'], 'Al Nahda, Sharjah':['Al Mamzar, Dubai'], 'Al Majaz, Sharjah':['Al Taawun, Sharjah'], 'Al Taawun, Sharjah':['Al Majaz, Sharjah']};
+const PERSONA_IDS = ['sara', 'lina'];
+const USERS = {
+  sara:{id:'sara', name:'Sara Al Hashimi', first:'Sara', ini:'SA', color:'#0E6B5C', color2:'#2DD4BF', year:'2nd year · Electrical Eng.', rating:4.7, rides:12, gender:'F', email:'sara.alhashimi@rit.edu'},
+  lina:{id:'lina', name:'Lina Haddad', first:'Lina', ini:'LH', color:'#6D28D9', color2:'#C026D3', year:'3rd year · Computing Security', rating:4.8, rides:32, gender:'F', email:'lina.haddad@rit.edu', car:'White Toyota Corolla', plate:'Sharjah 3 · 45821', exp:'2 yrs driving'},
+  omar:{id:'omar', name:'Omar Khalid', first:'Omar', ini:'OK', color:'#0369A1', color2:'#22D3EE', year:'4th year · Mechanical Eng.', rating:4.6, rides:51, gender:'M'},
+  aisha:{id:'aisha', name:'Aisha Rahman', first:'Aisha', ini:'AR', color:'#BE185D', color2:'#FB7185', year:'2nd year · Computing & IT', rating:4.9, rides:14, gender:'F'},
+  yousef:{id:'yousef', name:'Yousef Ali', first:'Yousef', ini:'YA', color:'#B45309', color2:'#FBBF24', year:'3rd year · Electrical Eng.', rating:4.7, rides:22, gender:'M'},
+  hamad:{id:'hamad', name:'Hamad Saeed', first:'Hamad', ini:'HS', color:'#1E40AF', color2:'#60A5FA', year:'4th year · Industrial Eng.', rating:4.5, rides:40, gender:'M'},
+  noura:{id:'noura', name:'Noura Al Shamsi', first:'Noura', ini:'NS', color:'#047857', color2:'#34D399', year:'3rd year · Architecture', rating:4.9, rides:27, gender:'F'},
+  maryam:{id:'maryam', name:'Maryam Khoury', first:'Maryam', ini:'MK', color:'#B45309', color2:'#FBBF24', year:'1st year · Business', rating:null, rides:0, gender:'F', area:'Al Nahda, Sharjah'},
+  hessa:{id:'hessa', name:'Hessa Obaid', first:'Hessa', ini:'HO', color:'#9D174D', color2:'#F472B6', year:'3rd year · Psychology', rating:4.8, rides:19, gender:'F', area:'Al Nahda, Sharjah'},
+  fatima:{id:'fatima', name:'Fatima Zahra', first:'Fatima', ini:'FZ', color:'#7C2D12', color2:'#FB923C', year:'2nd year · Computing', rating:4.6, rides:8, gender:'F', area:'Al Nahda, Sharjah'}
+};
+const RIDES0 = [
+  {id:'lina', driver:'lina', from:'Al Mamzar, Dubai', serves:['Al Nahda, Sharjah','Al Mamzar, Dubai'], pickups:[['Al Nahda Park gate','7:00'],['Sahara Centre (bus stop)','7:10']], dep:'7:00', arr:'8:55', price:10, seats:3, booked:0, notice:4, car:'White Toyota Corolla', plate:'Sharjah 3 · 45821', ret:'4:30 pm', retMin:990, days:['Mon','Wed','Thu'], women:false, mutual:2, exp:'2 yrs driving'},
+  {id:'omar', driver:'omar', from:'Al Taawun, Sharjah', serves:['Al Taawun, Sharjah','Al Nahda, Sharjah','Al Majaz, Sharjah'], pickups:[['Al Taawun Mall','7:15'],['Al Khan Corniche','7:20']], dep:'7:15', arr:'8:40', price:12, seats:3, booked:2, notice:6, car:'Grey Nissan Altima', plate:'Sharjah 1 · 20977', ret:'5:00 pm', retMin:1020, days:['Mon','Tue','Wed','Thu'], women:false, mutual:0, exp:'3 yrs driving'},
+  {id:'aisha', driver:'aisha', from:'Al Nahda, Sharjah', serves:['Al Nahda, Sharjah'], pickups:[['Sahara Centre (bus stop)','7:30'],['Al Nahda Park gate','7:35']], dep:'7:30', arr:'9:20', price:8, seats:3, booked:0, notice:4, car:'Red Kia Picanto', plate:'Sharjah 2 · 61130', ret:'3:30 pm', retMin:930, days:['Mon','Tue','Wed','Thu'], women:false, mutual:1, exp:'1 yr driving'},
+  {id:'yousef', driver:'yousef', from:'Al Qasimia, Sharjah', serves:['Al Qasimia, Sharjah','Al Nahda, Sharjah','Al Majaz, Sharjah'], pickups:[['Al Qasimia','6:50'],['Al Majaz Waterfront','6:58']], dep:'6:50', arr:'8:30', price:10, seats:2, booked:2, notice:4, car:'Black Honda Civic', plate:'Sharjah 3 · 11872', ret:'4:00 pm', retMin:960, days:['Mon','Tue','Wed','Thu'], women:false, mutual:0, exp:'4 yrs driving'},
+  {id:'hamad', driver:'hamad', from:'Ajman Downtown', serves:['Ajman Downtown'], pickups:[['Ajman City Centre','6:45'],['Al Nuaimiya Towers','6:55']], dep:'6:45', arr:'8:35', price:15, seats:4, booked:1, notice:6, car:'Silver Hyundai Elantra', plate:'Ajman B · 33410', ret:'5:30 pm', retMin:1050, days:['Mon','Tue','Wed','Thu'], women:false, mutual:0, exp:'3 yrs driving'},
+  {id:'noura', driver:'noura', from:'Ras Al Khaimah City', serves:['Ras Al Khaimah City'], pickups:[['RAK Mall','6:00'],['Al Nakheel','6:10']], dep:'6:00', arr:'8:45', price:25, seats:3, booked:1, notice:12, car:'White Nissan Patrol', plate:'RAK A · 7781', ret:'4:00 pm', retMin:960, days:['Mon','Tue','Wed','Thu'], women:true, mutual:0, exp:'5 yrs driving'}
+];
+const TIMES_A = ['07:30','08:00','08:30','09:00','09:30','10:00','10:30','11:00','12:00','13:00'];
+const TIMES_L = ['12:00','13:00','14:00','14:30','15:00','15:30','16:00','16:30','17:00','17:30','18:00','19:00'];
+const TT_IMPORTED = () => ({Mon:{on:true, a:'08:30', l:'16:00'}, Tue:{on:true, a:'10:00', l:'17:00'}, Wed:{on:true, a:'09:00', l:'16:30'}, Thu:{on:true, a:'08:30', l:'14:00'}, Fri:{on:false, a:'09:00', l:'16:00'}});
 
-// ---------- State ----------
-let S;
-function freshState(persona = 'sara'){
-  const lina = persona === 'lina';
+// ---------- Time helpers ----------
+const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const hm = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+const fmtT = t => t.replace(/^0/, '');
+const fmtPm = m => { const h = Math.floor(m / 60) % 24, mm = String(m % 60).padStart(2, '0'); return `${h % 12 === 0 ? 12 : h % 12}:${mm} ${h >= 12 ? 'pm' : 'am'}`; };
+const cutoffText = (pick, notice, day) => { const m = toMin(pick) - notice * 60; return m >= 0 ? `${fmtPm(m)} on ${dayLabel(day)}` : `${fmtPm(m + 1440)} the day before`; };
+function dayLabel(k){ const d = DAYS.find(x => x.k === k) || DAYS[2]; return `${d.k} ${d.d} ${d.m}`; }
+
+// ---------- World + per-persona UI ----------
+let W, S;
+function freshWorld(){
   return {
-    persona, mode: lina ? 'offer' : 'find',
-    day:'Wed', filters:{arrive:true, women:false, price:false}, from:'Al Nahda, Sharjah',
-    req:{}, step:0, etaFresh:false, lateCancel:false,
-    loginError:false, showPw:false, stay:true,
-    setup:{role: lina ? 'Driver' : 'Rider', area: PERSONAS[persona].area, days:['Mon','Tue','Wed','Thu'], arrive:'08:30', leave:'16:00', women:true, notice:'4 hours', uploaded:false},
-    tripsTab:'upcoming',
-    chat:[{who:'them', t:'Hi Sara! I’ll be at the Al Nahda Park gate at 7:00 sharp.', at:'Tue 9:12 pm'}],
-    notifs:[
-      {id:1, ic:'clock', tone:'blue', t:'Reminder: your Monday ride with Omar is complete', s:'Rate your trip and mark it as paid.', at:'Mon', unread:false},
-      {id:2, ic:'shield', tone:'green', t:'Your RIT email is verified', s:'You can now request and offer rides.', at:'Sep 2', unread:false}
+    rides: RIDES0.map(r => ({...r, arrMin: toMin(r.arr), pickups: r.pickups.map(p => [...p]), days: [...r.days]})),
+    reqs: [
+      {id:'q1', ride:'lina', rider:'hessa', day:'Mon', repeat:true, status:'confirmed', pick:0, note:'', ts:1},
+      {id:'q2', ride:'lina', rider:'maryam', day:'Wed', repeat:false, status:'pending', pick:1, note:'Hi! First week on campus, is there space on Wednesday?', ts:2}
     ],
-    offer:{from: lina ? 'Al Mamzar, Dubai' : 'Al Nahda, Sharjah', days:['Wed'], dep:'07:00', ret:true, retTime:'16:30', seats:3, price:'10', notice:'4 hours', women:false, error:false},
-    posted: lina ? {from:'Al Mamzar, Dubai', days:['Mon','Wed','Thu'], dep:'7:00', seats:3, price:10} : null,
-    dreqs:[
-      {id:'sara', name:'Sara Al Hashimi', ini:'SA', color:'#0E6B5C', color2:'#2DD4BF', year:'2nd year · Electrical Eng.', rating:4.7, rides:12, area:'Al Nahda, Sharjah', away:'1.2 km off your route', note:'Hi! I have a midterm on Wednesday at 9. I can be at the park gate early.', status:'new'},
-      {id:'maryam', name:'Maryam Khoury', ini:'MK', color:'#B45309', color2:'#FBBF24', year:'1st year · Business', rating:null, rides:0, area:'Al Qusais, Dubai', away:'On your route', note:'', status:'new'}
-    ],
-    rating:0, tags:[], paid:false, payBy:'Cash'
+    trip:{},
+    chats:{
+      'lina~maryam':{a:'lina', b:'maryam', ride:'lina', msgs:[{from:'maryam', t:'Hi! First week on campus, is there space on Wednesday?', at:'9:02 am'}], unread:{lina:1}},
+      'lina~hessa':{a:'lina', b:'hessa', ride:'lina', msgs:[{from:'lina', t:'See you Monday at the park gate!', at:'Sun'}, {from:'hessa', t:'Thanks Lina, see you!', at:'Sun'}], unread:{}},
+      'omar~sara':{a:'omar', b:'sara', ride:'omar', msgs:[{from:'omar', t:'Thanks for riding today, Sara!', at:'Mon'}, {from:'sara', t:'Thank you! Paid in cash.', at:'Mon'}], unread:{}}
+    },
+    notifs:{
+      sara:[
+        {id:1, ic:'clock', tone:'blue', t:'Reminder: your Monday ride with Omar is complete', s:'Rate your trip and mark it as paid.', at:'Mon', unread:false},
+        {id:2, ic:'shield', tone:'green', t:'Your RIT email is verified', s:'You can now request and offer rides.', at:'Sep 2', unread:false}
+      ],
+      lina:[
+        {id:3, ic:'users', tone:'amber', t:'New request from Maryam', s:'Wed 2 Dec · Sahara Centre (bus stop)', at:'9:02 am', unread:true, route:'requests/lina'}
+      ]
+    },
+    tt:{ sara: TT_IMPORTED(), lina:{Mon:{on:true, a:'08:30', l:'16:30'}, Tue:{on:false, a:'09:00', l:'16:00'}, Wed:{on:true, a:'09:00', l:'16:30'}, Thu:{on:true, a:'08:30', l:'16:30'}, Fri:{on:false, a:'09:00', l:'16:00'}} },
+    prefs:{ sara:{role:'Rider', women:false, notice:'4 hours', uploaded:false, area:'Al Nahda, Sharjah'}, lina:{role:'Driver', women:false, notice:'6 hours', uploaded:true, area:'Al Mamzar, Dubai'} },
+    past:{ sara:[{d:'Mon 24 Nov', t:'Omar Khalid · Al Taawun → RIT Dubai', s:'AED 12 paid'}], lina:[{d:'Mon 24 Nov', t:'Driving · 2 riders', s:'AED 20 received'}] },
+    nid:100
   };
 }
-S = freshState();
+function freshUI(p){
+  return {mode: p === 'lina' ? 'offer' : 'find', day:'Wed', filters:{arrive:true, women:false, price:false}, from:W.prefs[p].area, tripsTab:'upcoming', reqDay:'Wed',
+    loginError:false, showPw:false, stay:true, etaFresh:false,
+    offer:{from:W.prefs[p].area, days:['Wed'], dep:'07:00', ret:true, retTime:'16:30', seats:3, price:'10', notice:'4 hours', women:false, error:false},
+    rating:0, tags:[], paid:false, payBy:'Cash'};
+}
+function resetAll(persona = 'sara'){ W = freshWorld(); S = {persona, ui:{}}; S.ui.sara = freshUI('sara'); S.ui.lina = freshUI('lina'); }
+resetAll();
+const U = () => S.ui[S.persona];
+const ME = () => USERS[S.persona];
+const isPersona = id => PERSONA_IDS.includes(id);
 
-// ---------- Helpers ----------
-const ride = id => RIDES.find(r => r.id === id);
-const me = () => PERSONAS[S.persona];
-const activeRideId = () => Object.keys(S.req).find(k => ['confirmed','pending'].includes(S.req[k])) || 'lina';
-const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+// ---------- Domain helpers ----------
+const rideById = id => W.rides.find(r => r.id === id);
+const reqById = id => W.reqs.find(q => q.id === id);
+const appliesTo = (q, day) => q.repeat ? rideById(q.ride).days.includes(day) : q.day === day;
+const confirmedOn = (r, day) => W.reqs.filter(q => q.ride === r.id && q.status === 'confirmed' && appliesTo(q, day));
+const onboardOn = (r, day) => W.reqs.filter(q => q.ride === r.id && ['confirmed','completed'].includes(q.status) && appliesTo(q, day));
+const leftOn = (r, day) => Math.max(0, r.seats - (r.booked || 0) - onboardOn(r, day).length);
+const stepOf = (rideId, day) => W.trip[`${rideId}~${day}`] || 0;
 const dur = r => { const d = r.arrMin - toMin(r.dep); return `${Math.floor(d / 60)}h ${String(d % 60).padStart(2, '0')}m`; };
+const ttDay = (p, day) => W.tt[p][day];
+const arriveBy = (p, day) => { const t = ttDay(p, day); return t && t.on ? toMin(t.a) : 540; };
+function matchScore(r, day){
+  const t = ttDay(S.persona, day);
+  if (!t || !t.on) return 60;
+  const diff = toMin(t.a) - r.arrMin;
+  if (diff < 0) return Math.max(35, 70 + diff);
+  return Math.round(Math.max(60, 100 - diff * 0.8));
+}
+function myLatestReq(rideId, day){
+  return W.reqs.filter(q => q.rider === S.persona && q.ride === rideId && (q.day === day || q.repeat)).sort((a, b) => b.ts - a.ts)[0];
+}
+const activeReq = () => W.reqs.filter(q => q.rider === S.persona && ['confirmed','pending'].includes(q.status)).sort((a, b) => (a.status === 'confirmed' ? -1 : 1) - (b.status === 'confirmed' ? -1 : 1) || b.ts - a.ts)[0];
+const myRides = () => W.rides.filter(r => r.driver === S.persona);
+const pendingForMe = () => W.reqs.filter(q => q.status === 'pending' && rideById(q.ride).driver === S.persona);
+const unreadCount = () => W.notifs[S.persona].filter(n => n.unread).length;
+const myThreads = () => Object.entries(W.chats).filter(([, th]) => th.a === S.persona || th.b === S.persona);
+const unreadChats = () => myThreads().reduce((n, [, th]) => n + (th.unread[S.persona] || 0), 0);
+const otherOf = th => th.a === S.persona ? th.b : th.a;
 const statusPill = st => ({
   pending:'<span class="pill p-pending"><i></i>Pending</span>',
   confirmed:'<span class="pill p-confirmed"><i></i>Confirmed</span>',
   live:'<span class="pill p-live"><i></i>On the way</span>',
   cancelled:'<span class="pill p-cancel"><i></i>Cancelled</span>',
+  declined:'<span class="pill p-cancel"><i></i>Declined</span>',
   completed:'<span class="pill p-done"><i></i>Completed</span>'
 }[st] || '');
-const unreadCount = () => S.notifs.filter(n => n.unread).length;
-function dayLabel(k){ const d = DAYS.find(x => x.k === k) || DAYS[2]; return `${d.k} ${d.d} ${d.m}`; }
 const seatsHtml = (total, left) => `<span class="seats">${Array.from({length:total}, (_, i) => `<span class="seat ${i < total - left ? 'taken' : ''}"></span>`).join('')}</span>`;
 
+// ---------- Domain actions (shared world) ----------
+function notify(pid, n){
+  if (!W.notifs[pid]) return;
+  W.notifs[pid].unshift({id: ++W.nid, at:'now', unread:true, ...n});
+  if (pid === S.persona) banner(n.t, n.s, n.route || 'notifications');
+}
+function ensureThread(driver, rider, ride){
+  const id = `${driver}~${rider}`;
+  if (!W.chats[id]) W.chats[id] = {a:driver, b:rider, ride, msgs:[], unread:{}};
+  return id;
+}
+function createRequest(rideId, pick, repeat, rider = S.persona, day = U().day, note = ''){
+  const r = rideById(rideId), ru = USERS[rider];
+  const q = {id:'q' + (++W.nid), ride:rideId, rider, day, repeat, status:'pending', pick, note, ts:Date.now()};
+  W.reqs.push(q);
+  ensureThread(r.driver, rider, rideId);
+  notify(r.driver, {ic:'users', tone:'amber', t:`New request from ${ru.first}`, s:`${dayLabel(day)} · ${r.pickups[pick][0]}`, route:`requests/${rideId}`});
+  if (!isPersona(r.driver)) setTimeout(() => decide(q.id, true), 6000);
+  return q;
+}
+function decide(qid, ok, silent = false){
+  const q = reqById(qid);
+  if (!q || q.status !== 'pending') return false;
+  const r = rideById(q.ride), d = USERS[r.driver];
+  if (ok && leftOn(r, q.day) <= 0){ if (S.persona === r.driver) toast(`No seats left on ${q.day}`); return false; }
+  q.status = ok ? 'confirmed' : 'declined';
+  if (!silent) notify(q.rider, ok
+    ? {ic:'check', tone:'green', t:`${d.first} accepted your request`, s:`${dayLabel(q.day)} · ${r.pickups[q.pick][1]} am from ${r.pickups[q.pick][0]}`, route:`trip/${q.id}`}
+    : {ic:'x', tone:'red', t:`${d.first} couldn’t take you on ${q.day}`, s:'Your request was declined. Tap to find another ride.', route:`trip/${q.id}`});
+  render();
+  return true;
+}
+function cancelRequest(qid){
+  const q = reqById(qid), r = rideById(q.ride);
+  q.late = stepOf(r.id, q.day) > 0;
+  q.status = 'cancelled';
+  notify(r.driver, {ic:'alert', tone:'red', t:`${USERS[q.rider].first} cancelled ${q.day}’s ride`, s: q.late ? `Late cancellation · AED ${r.price} fee to you · seat open again` : 'Cancelled in time · the seat is open again', route:`requests/${r.id}`});
+}
+const STEP_MSG = (d, r) => ({1:[`${d.first} is getting ready`, 'Leaving home in about 10 minutes.'], 2:[`${d.first} is on the way`, 'About 12 minutes to your pickup point.'], 3:['You’re on board', `Arriving at RIT Dubai around ${r.arr}.`], 4:['You’ve arrived', `Rate your trip and pay ${d.first} AED ${r.price}.`]});
+function advanceTrip(rideId, day){
+  const k = `${rideId}~${day}`, r = rideById(rideId), d = USERS[r.driver];
+  const step = Math.min(4, (W.trip[k] || 0) + 1);
+  W.trip[k] = step; U().etaFresh = false;
+  confirmedOn(r, day).forEach(q => {
+    const m = STEP_MSG(d, r)[step];
+    notify(q.rider, {ic: step === 4 ? 'check' : 'car', tone: step === 4 ? 'green' : 'blue', t:m[0], s:m[1], route: step === 4 ? `rate/${q.id}` : `trip/${q.id}`});
+  });
+  render();
+}
+function sendMsg(tid, text){
+  const th = W.chats[tid];
+  th.msgs.push({from:S.persona, t:text, at:'now'});
+  const o = otherOf(th);
+  th.unread[o] = (th.unread[o] || 0) + 1;
+  render();
+  if (!isPersona(o)) setTimeout(() => {
+    th.msgs.push({from:o, t: /late/i.test(text) ? 'No problem, I’ll wait 5 min.' : 'Perfect, see you there!', at:'now'});
+    if (route === 'thread/' + tid) render(); else { th.unread[S.persona] = (th.unread[S.persona] || 0) + 1; render(); }
+  }, 1400);
+}
+
+// ---------- Shared UI pieces ----------
 function hdr(title, opts = {}){
   const back = opts.back === false ? '' : `<button class="iconbtn boxed" data-a="back" aria-label="Back">${ic('back',22)}</button>`;
   return `<div class="hdr">${back}<h2${opts.back === false ? ' style="padding-left:4px;font-size:26px"' : ''}>${title}</h2>${opts.right || ''}</div>`;
 }
 function tabbar(active){
   const t = (k, icn, label, badge) => `<button class="${active === k ? 'on' : ''}" data-a="go" data-v="${k}" aria-label="${label}">${ic(icn,22)}${badge ? `<span class="badge-dot">${badge}</span>` : ''}<span class="lbl">${label}</span></button>`;
-  const pend = S.persona === 'lina' ? S.dreqs.filter(d => d.status === 'new').length : 0;
-  return `<nav class="tabbar">${t('home','home','Home')}${t('trips','trips','Trips', pend)}${t('chat','inbox','Messages')}${t('profile','user','Profile')}</nav>`;
+  return `<nav class="tabbar">${t('home','home','Home')}${t('trips','trips','Trips', pendingForMe().length)}${t('chat','inbox','Messages', unreadChats())}${t('profile','user','Profile')}</nav>`;
 }
-// decorative road lines + sunrise for banded headers
 function bandArt(h = 260){
   return `<svg class="art" viewBox="0 0 390 ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <circle cx="335" cy="38" r="70" fill="#FF7A45" opacity=".16"/><circle cx="335" cy="38" r="38" fill="#FF7A45" opacity=".16"/>
@@ -522,6 +664,10 @@ function bandArt(h = 260){
     <path d="M-30 70 C 110 120, 240 20, 420 90" stroke="#fff" stroke-opacity=".05" stroke-width="20" fill="none"/>
     <path d="M-30 70 C 110 120, 240 20, 420 90" stroke="#fff" stroke-opacity=".14" stroke-width="1.5" stroke-dasharray="6 10" fill="none"/>
   </svg>`;
+}
+function emptyBlock(t, s = '', icn = 'trips'){ return `<div class="empty"><div class="circ">${ic(icn,34)}</div><b style="color:var(--ink)">${t}</b>${s ? `<p class="small" style="margin:6px 0 0">${s}</p>` : ''}</div>`; }
+function legHtml(dep, depWhere, arr, arrWhere, durTxt){
+  return `<div class="leg"><div><div class="t">${dep}</div><div class="where">${depWhere}</div></div><div class="legline"><span class="dur">${durTxt}</span></div><div style="text-align:right"><div class="t">${arr}</div><div class="where">${arrWhere}</div></div></div>`;
 }
 
 // ---------- Screens ----------
@@ -548,14 +694,14 @@ screens.login = () => `
     </div>
     <div class="pad lift" style="margin-top:-46px">
       <div class="card" style="padding:22px 20px;border-radius:28px">
-        ${S.loginError ? `<div class="errbar" role="alert">${ic('alert',18)} Login failed. Please try again.</div>` : ''}
+        ${U().loginError ? `<div class="errbar" role="alert">${ic('alert',18)} Login failed. Please try again.</div>` : ''}
         <div class="field"><label for="em">University email</label>
-          <input class="input" id="em" type="email" placeholder="name@rit.edu" value="${esc(me().email)}" autocomplete="username">
+          <input class="input" id="em" type="email" placeholder="name@rit.edu" value="${esc(ME().email)}" autocomplete="username">
           <div class="help">${ic('shield',14)}<span>Only verified university emails can join Transit.</span></div></div>
         <div class="field"><label for="pw">Password</label>
-          <div class="input-wrap"><input class="input" id="pw" type="${S.showPw ? 'text' : 'password'}" value="transit26" autocomplete="current-password" style="padding-right:50px">
+          <div class="input-wrap"><input class="input" id="pw" type="${U().showPw ? 'text' : 'password'}" value="transit26" autocomplete="current-password" style="padding-right:50px">
           <button class="iconbtn" data-a="togglePw" aria-label="Show password">${ic('eye',20)}</button></div></div>
-        <label class="check" style="margin:2px 0 20px"><input type="checkbox" ${S.stay ? 'checked' : ''} data-a="stay"> Stay logged in</label>
+        <label class="check" style="margin:2px 0 20px"><input type="checkbox" ${U().stay ? 'checked' : ''} data-a="stay"> Stay logged in</label>
         <button class="btn btn-primary" data-a="login">Log in</button>
       </div>
       <p class="small muted" style="text-align:center;margin:20px 0 28px">New to Transit? <button class="link" data-a="go" data-v="signup">Sign up</button></p>
@@ -567,8 +713,8 @@ screens.signup = () => `
   <div class="content"><div class="pad">
     <p class="muted" style="margin:0 0 22px">Sign up with your university email. We’ll send you a code to prove you’re a student.</p>
     <div class="card" style="padding:20px">
-      <div class="field"><label>Full name</label><input class="input" value="${esc(me().name)}"></div>
-      <div class="field"><label>University email</label><input class="input" type="email" value="${esc(me().email)}"></div>
+      <div class="field"><label>Full name</label><input class="input" value="${esc(ME().name)}"></div>
+      <div class="field"><label>University email</label><input class="input" type="email" value="${esc(ME().email)}"></div>
       <div class="field"><label>Password</label><input class="input" type="password" value="transit26"></div>
       <label class="check" style="margin:6px 0 4px"><input type="checkbox" checked> I agree to the Transit community rules</label>
     </div>
@@ -580,7 +726,7 @@ screens.verify = () => `
   <div class="content"><div class="pad" style="padding-top:18px;text-align:center">
     <div class="success" style="background:var(--brand-50);color:var(--brand)">${ic('school',40)}</div>
     <h2 style="margin-top:18px">Check your university inbox</h2>
-    <p class="muted small" style="margin:8px 0 0">We sent a 4-digit code to<br><b style="color:var(--ink)">${esc(me().email)}</b></p>
+    <p class="muted small" style="margin:8px 0 0">We sent a 4-digit code to<br><b style="color:var(--ink)">${esc(ME().email)}</b></p>
     <div class="codebox">${[0,1,2,3].map(i => `<input inputmode="numeric" maxlength="1" data-code="${i}" aria-label="Digit ${i+1}">`).join('')}</div>
     <button class="btn btn-primary" data-a="verify">Verify &amp; continue</button>
     <p class="small muted" style="margin-top:18px">Didn’t get it? <button class="link" data-a="resend">Resend code</button></p>
@@ -588,104 +734,105 @@ screens.verify = () => `
   </div></div>`;
 
 screens.setup = () => {
-  const st = S.setup;
+  const pf = W.prefs[S.persona], tt = W.tt[S.persona];
+  const opt = (list, val) => list.map(t => `<option value="${t}" ${t === val ? 'selected' : ''}>${fmtT(t)}</option>`).join('');
   return `
   ${hdr('Set up your commute')}
   <div class="content"><div class="pad" style="padding-bottom:28px">
     <p class="muted small" style="margin:0">We use this to match you with students who share your area and class times.</p>
     <div class="label">I want to</div>
-    <div class="seg">${['Rider','Driver','Both'].map(r => `<button class="${st.role === r ? 'on' : ''}" data-a="setRole" data-v="${r}">${r === 'Rider' ? 'Get rides' : r === 'Driver' ? 'Offer rides' : 'Both'}</button>`).join('')}</div>
+    <div class="seg">${['Rider','Driver','Both'].map(r => `<button class="${pf.role === r ? 'on' : ''}" data-a="setRole" data-v="${r}">${r === 'Rider' ? 'Get rides' : r === 'Driver' ? 'Offer rides' : 'Both'}</button>`).join('')}</div>
     <div class="label">Where you travel</div>
     <div class="card">
-      <div class="field"><label>Home area</label><select class="input" data-in="setup.area">${AREAS.map(a => `<option ${a === st.area ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
+      <div class="field"><label>Home area</label><select class="input" data-pref="area">${AREAS.map(a => `<option ${a === pf.area ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
       <div class="field" style="margin:0"><label>Campus</label><div class="input-wrap"><input class="input" value="RIT Dubai · Dubai Silicon Oasis" disabled><span class="iconbtn" style="color:var(--ink-3)">${ic('lock',18)}</span></div>
         <div class="help">Set by your university email.</div></div>
     </div>
     <div class="label">Your timetable</div>
-    <div class="card">
-      <button class="btn btn-secondary btn-sm" data-a="upload" style="margin-bottom:16px">${ic(st.uploaded ? 'check' : 'upload',18)} ${st.uploaded ? 'Timetable imported (Fall 2026)' : 'Import timetable (.ics or screenshot)'}</button>
-      <div class="field"><label>Days on campus</label><div class="wk">${DAYS.map(d => `<button class="${st.days.includes(d.k) ? 'on' : ''}" data-a="setupDay" data-v="${d.k}">${d.k}</button>`).join('')}</div></div>
-      <div style="display:flex;gap:12px">
-        <div class="field grow" style="margin:0"><label>Arrive by</label><input class="input" value="${esc(st.arrive)}" data-in="setup.arrive"></div>
-        <div class="field grow" style="margin:0"><label>Leave at</label><input class="input" value="${esc(st.leave)}" data-in="setup.leave"></div>
-      </div>
+    <div class="card" style="padding:16px 16px 6px">
+      <button class="btn btn-secondary btn-sm" data-a="upload" style="margin-bottom:10px">${ic(pf.uploaded ? 'check' : 'upload',18)} ${pf.uploaded ? 'Timetable imported (Fall 2026)' : 'Import timetable (.ics or screenshot)'}</button>
+      <div class="tthead"><span style="width:96px">Day</span><span class="grow">Arrive by</span><span class="grow">Leave at</span></div>
+      ${DAYS.map(d => { const t = tt[d.k]; return `<div class="ttrow ${t.on ? '' : 'off'}">
+        <label class="toggle sm" aria-label="On campus ${d.k}"><input type="checkbox" ${t.on ? 'checked' : ''} data-a="ttOn" data-v="${d.k}"><span></span></label>
+        <b class="ttday">${d.k}</b>
+        ${t.on ? `<select class="input tsel" data-tt="${d.k}.a" aria-label="${d.k} arrive by">${opt(TIMES_A, t.a)}</select><select class="input tsel" data-tt="${d.k}.l" aria-label="${d.k} leave at">${opt(TIMES_L, t.l)}</select>`
+          : `<span class="small muted grow">Not on campus</span>`}
+      </div>`; }).join('')}
     </div>
     <div class="label">Preferences</div>
     <div class="card">
       <div class="between" style="margin-bottom:16px"><div><b class="small">Women-only rides</b><div class="cap" style="font-size:12px">Only see and accept women drivers / riders</div></div>
-        <label class="toggle"><input type="checkbox" ${st.women ? 'checked' : ''} data-a="setupWomen"><span></span></label></div>
-      <div class="field" style="margin:0"><label>Notice I need if a ride is cancelled</label><select class="input" data-in="setup.notice">${['4 hours','6 hours','12 hours','24 hours'].map(n => `<option ${n === st.notice ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+        <label class="toggle"><input type="checkbox" ${pf.women ? 'checked' : ''} data-a="prefWomen"><span></span></label></div>
+      <div class="field" style="margin:0"><label>Notice I need if a ride is cancelled</label><select class="input" data-pref="notice">${['4 hours','6 hours','12 hours','24 hours'].map(n => `<option ${n === pf.notice ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
     </div>
     <button class="btn btn-primary" data-a="finishSetup" style="margin-top:22px">Save &amp; find rides</button>
   </div></div>`;
 };
 
 function rideCard(r){
-  const full = r.left === 0;
-  const st = S.req[r.id];
-  const late = r.arrMin > 540;
-  return `<button class="card ride ${full ? 'full' : ''}" ${full ? 'aria-disabled="true"' : `data-a="go" data-v="ride/${r.id}"`}>
+  const day = U().day, left = leftOn(r, day), full = left === 0;
+  const q = myLatestReq(r.id, day);
+  const st = q && ['pending','confirmed','declined'].includes(q.status) ? q.status : null;
+  const by = arriveBy(S.persona, day), late = r.arrMin > by;
+  const d = USERS[r.driver];
+  return `<button class="card ride ${full && st !== 'confirmed' ? 'full' : ''}" ${full && st !== 'confirmed' ? 'aria-disabled="true"' : `data-a="go" data-v="ride/${r.id}"`}>
     <div class="row" style="align-items:flex-start">
-      ${av(r)}
+      ${av(d)}
       <div class="grow">
-        <div class="name">${r.name} <span class="vbadge" title="Verified student">${ic('shield',16)}</span></div>
-        <div class="meta">${starIc()} <b style="color:var(--ink)">${r.rating}</b> · ${r.exp}</div>
-        ${r.gender === 'F' ? '<div class="meta">Woman driver</div>' : ''}
+        <div class="name">${d.name} <span class="vbadge" title="Verified student">${ic('shield',16)}</span></div>
+        <div class="meta">${starIc()} <b style="color:var(--ink)">${d.rating}</b> · ${r.exp}</div>
+        ${d.gender === 'F' ? `<div class="meta">Woman driver${r.women ? ' · women riders only' : ''}</div>` : ''}
       </div>
       <div class="price"><span class="cur">AED</span>${r.price}<small>per trip</small></div>
     </div>
-    <div class="leg">
-      <div><div class="t">${r.dep}</div><div class="where">${r.pickup}</div></div>
-      <div class="legline"><span class="dur">${dur(r)}</span></div>
-      <div style="text-align:right"><div class="t">${r.arr}</div><div class="where">RIT Dubai</div></div>
-    </div>
-    ${late ? `<div class="warn" style="margin-bottom:12px">${ic('alert',14)} Arrives ${r.arr} · after your 9:00 class</div>` : ''}
+    ${legHtml(r.dep, r.pickups[0][0], r.arr, 'RIT Dubai', dur(r))}
+    ${late ? `<div class="warn" style="margin-bottom:12px">${ic('alert',14)} Arrives ${r.arr} · after your ${hm(by)} class</div>` : ''}
     <div class="foot">
-      ${full ? '<b>Full · no seats left</b>' : `<span class="row" style="gap:7px">${seatsHtml(r.seats, r.left)}${r.left} of ${r.seats} left</span>`}
-      ${st ? statusPill(st) : full ? `<span>${r.notice} h cancel rule</span>` : `<span class="row" style="gap:8px"><span class="match">${r.match}% match</span><span>${r.notice} h rule</span></span>`}
+      ${full && st !== 'confirmed' ? '<b>Full · no seats left</b>' : `<span class="row" style="gap:7px">${seatsHtml(r.seats, left)}${left} of ${r.seats} left</span>`}
+      ${st ? statusPill(st) : full ? `<span>${r.notice} h cancel rule</span>` : `<span class="row" style="gap:8px"><span class="match">${matchScore(r, day)}% match</span><span>${r.notice} h rule</span></span>`}
     </div>
   </button>`;
 }
 
 function filteredRides(){
-  const f = S.filters;
-  if (S.day === 'Fri') return [];
-  return RIDES.filter(r => r.days.includes(S.day))
-    .filter(r => !f.arrive || r.arrMin <= 540)
-    .filter(r => !f.women || r.gender === 'F')
+  const u = U(), f = u.filters, by = arriveBy(S.persona, u.day);
+  return W.rides.filter(r => r.driver !== S.persona && r.serves.includes(u.from) && r.days.includes(u.day))
+    .filter(r => !f.arrive || r.arrMin <= by)
+    .filter(r => !f.women || USERS[r.driver].gender === 'F')
     .filter(r => !f.price || r.price <= 10)
-    .sort((a, b) => (a.left === 0) - (b.left === 0) || b.match - a.match);
+    .filter(r => !r.women || ME().gender === 'F')
+    .sort((a, b) => (leftOn(a, u.day) === 0) - (leftOn(b, u.day) === 0) || matchScore(b, u.day) - matchScore(a, u.day));
 }
 
 function nextTripCard(){
-  const id = Object.keys(S.req).find(k => S.req[k] === 'confirmed');
-  if (!id) return '';
-  const r = ride(id);
-  return `<button class="darkcard ride" style="margin-top:14px;display:flex;align-items:center;gap:12px;text-align:left" data-a="go" data-v="trip/${id}">
-    ${av(r, 'sm')}
-    <div class="grow"><div class="small muted">Your next ride</div><b>${dayLabel(S.day)} · ${r.dep} am with ${r.first}</b></div>
+  const q = W.reqs.filter(x => x.rider === S.persona && x.status === 'confirmed').sort((a, b) => DAYS.findIndex(d => d.k === a.day) - DAYS.findIndex(d => d.k === b.day))[0];
+  if (!q) return '';
+  const r = rideById(q.ride), d = USERS[r.driver];
+  return `<button class="darkcard ride" style="margin-top:14px;display:flex;align-items:center;gap:12px;text-align:left" data-a="go" data-v="trip/${q.id}">
+    ${av(d, 'sm')}
+    <div class="grow"><div class="small muted">Your next ride</div><b>${dayLabel(q.day)} · ${r.pickups[q.pick][1]} am with ${d.first}</b></div>
     <span class="pill on-dark"><i style="background:#4ADE80"></i>Confirmed</span>
   </button>`;
 }
 
 function homeFind(){
-  const list = filteredRides();
-  const f = S.filters, any = f.arrive || f.women || f.price;
+  const u = U(), f = u.filters, any = f.arrive || f.women || f.price;
+  const list = filteredRides(), t = ttDay(S.persona, u.day);
   return `
     <div class="card lift" style="padding:4px 14px 4px 16px;border-radius:24px">
       <div class="route">
         <div class="dots"><span class="dot"></span><span class="vline"></span><span class="dot end"></span></div>
         <div class="stops">
-          <button class="stop" data-a="pickArea"><small>From</small><b>${esc(S.from)}</b></button>
+          <button class="stop" data-a="pickArea"><small>From</small><b>${esc(u.from)}</b></button>
           <button class="stop" data-a="toast" data-v="Campus comes from your university email."><small>To</small><b>RIT Dubai · DSO</b></button>
         </div>
         <button class="iconbtn" style="align-self:center;background:var(--grey-bg);color:var(--ink-2)" data-a="toast" data-v="Return trips: switch the day to see afternoon rides." aria-label="Swap">${ic('swap',20)}</button>
       </div>
     </div>
     ${nextTripCard()}
-    <div class="chips" style="margin-top:18px;padding-top:4px;padding-bottom:10px">${DAYS.map(d => `<button class="daychip ${S.day === d.k ? 'on' : ''}" data-a="day" data-v="${d.k}"><span>${d.k}</span><b>${d.d}</b><i class="${d.k === 'Fri' ? 'none' : ''}"></i></button>`).join('')}</div>
+    <div class="chips" style="margin-top:18px;padding-top:4px;padding-bottom:10px">${DAYS.map(d => { const on = ttDay(S.persona, d.k).on; return `<button class="daychip ${u.day === d.k ? 'on' : ''}" data-a="day" data-v="${d.k}"><span>${d.k}</span><b>${d.d}</b><i class="${on ? '' : 'none'}"></i></button>`; }).join('')}</div>
     <div class="chips" style="margin-top:6px">
-      <button class="chip ${f.arrive ? 'on' : ''}" data-a="filter" data-v="arrive">${ic('clock',16)} Arrive by 9:00</button>
+      <button class="chip ${f.arrive ? 'on' : ''}" data-a="filter" data-v="arrive">${ic('clock',16)} Arrive by ${hm(arriveBy(S.persona, u.day))}</button>
       <button class="chip ${f.women ? 'on' : ''}" data-a="filter" data-v="women">${ic('user',16)} Women only</button>
       <button class="chip ${f.price ? 'on' : ''}" data-a="filter" data-v="price">${ic('wallet',16)} Up to AED 10</button>
       ${any ? `<button class="chip clear" data-a="clearFilters">${ic('x',14)} Clear</button>` : ''}
@@ -694,14 +841,28 @@ function homeFind(){
       <h3>${list.length ? `${list.length} ride${list.length > 1 ? 's' : ''} match your timetable` : 'Rides'}</h3>
       <button class="link small" style="color:var(--ink-2);display:flex;gap:4px;align-items:center;font-weight:600" data-a="toast" data-v="Sorted by best match.">${ic('sort',16)} Best match</button>
     </div>
+    <div class="ttnote">${ic('cal',15)} ${t.on ? `Your ${u.day}: class ${fmtT(t.a)} – ${fmtT(t.l)}` : `You’re not on campus on ${u.day} in your timetable`} · <button class="link small" data-a="go" data-v="setup">Edit</button></div>
     ${list.length ? list.map(rideCard).join('') : `<div class="empty"><div class="circ">${ic('car',38)}</div><b style="color:var(--ink)">No rides found.</b></div>`}`;
 }
 
+function myRideCard(r){
+  const pend = W.reqs.filter(q => q.ride === r.id && q.status === 'pending').length;
+  return `
+    <div class="card" style="border-radius:24px;margin-top:12px">
+      <div class="between"><div class="grow"><b style="font-size:16px">${esc(r.from)} → RIT Dubai</b><div class="meta" style="margin-top:2px">${ic('repeat',14)} Every ${r.days.join(', ')} · ${r.dep} am</div></div>${statusPill('confirmed').replace('Confirmed','Live')}</div>
+      ${legHtml(r.dep, r.pickups[0][0], r.arr, 'RIT Dubai', dur(r))}
+      <div class="weekseats">${r.days.map(dk => { const filled = r.seats - leftOn(r, dk); return `<button class="ws" data-a="openReqDay" data-v="${r.id}~${dk}"><span>${dk}</span><b>${filled}/${r.seats}</b></button>`; }).join('')}</div>
+      <div class="foot" style="margin-top:12px"><span>Seats filled per day</span><b style="color:var(--ink)">AED ${r.price} / trip</b></div>
+    </div>
+    <button class="darkcard ride" style="margin-top:10px;display:flex;align-items:center;gap:14px;text-align:left" data-a="go" data-v="requests/${r.id}">
+      <div style="background:rgba(255,122,69,.2);color:#FFB18F;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none">${ic('users',22)}</div>
+      <div class="grow"><b style="font-size:16px">${pend ? `${pend} new request${pend > 1 ? 's' : ''}` : 'No new requests'}</b><div class="small muted">Manage riders for this route</div></div>${ic('chev',20)}
+    </button>`;
+}
+
 function homeOffer(){
-  const p = S.posted;
-  const newReq = S.dreqs.filter(d => d.status === 'new').length;
-  const approved = S.dreqs.filter(d => d.status === 'approved').length;
-  if (!p) return `
+  const mine = myRides();
+  if (!mine.length) return `
     <div class="card lift" style="text-align:center;padding:26px 20px;border-radius:26px">
       <svg width="150" height="86" viewBox="0 0 150 86" aria-hidden="true" style="display:block;margin:0 auto 10px"><circle cx="112" cy="26" r="20" fill="#FF7A45" opacity=".85"/><path d="M0 70 C 40 52, 90 80, 150 56" stroke="#C5E5DC" stroke-width="16" fill="none"/><path d="M0 70 C 40 52, 90 80, 150 56" stroke="#fff" stroke-width="2" stroke-dasharray="7 7" fill="none"/><g transform="translate(66 58) rotate(-6)"><rect x="-22" y="-10" width="44" height="20" rx="8" fill="#0E6B5C"/><rect x="-11" y="-17" width="22" height="10" rx="4" fill="#13806E"/><circle cx="-12" cy="10" r="4.5" fill="#0F1F1C"/><circle cx="12" cy="10" r="4.5" fill="#0F1F1C"/></g></svg>
       <h2>Driving to campus?</h2>
@@ -714,42 +875,46 @@ function homeOffer(){
       <div class="dr"><span class="ib">${ic('users',18)}</span><div><b>Approve who rides</b><small>See each rider’s verified profile first.</small></div></div>
       <div class="dr"><span class="ib">${ic('wallet',18)}</span><div><b>Get paid after the ride</b><small>The price is agreed before anyone requests.</small></div></div>
     </div></div>`;
-  return `
-    <div class="card lift" style="border-radius:24px">
-      <div class="between"><div><div class="small muted">Your posted ride</div><b style="font-size:16px">${esc(p.from)} → RIT Dubai</b><div class="meta" style="margin-top:2px">${ic('repeat',14)} Every ${p.days.join(', ')} · ${p.dep} am</div></div>${statusPill('confirmed').replace('Confirmed','Live')}</div>
-      <div class="leg" style="margin-bottom:6px"><div><div class="t">${p.dep}</div><div class="where">${esc(p.from.split(',')[0])}</div></div><div class="legline"><span class="dur">1h 55m</span></div><div style="text-align:right"><div class="t">8:55</div><div class="where">RIT Dubai</div></div></div>
-      <div class="foot"><span class="row" style="gap:7px">${Array.from({length:p.seats}, (_, i) => `<span class="seat ${i < approved ? '' : 'taken'}"></span>`).join('')} ${approved} of ${p.seats} seats filled</span><b style="color:var(--ink)">AED ${p.price} / trip</b></div>
-    </div>
-    <button class="darkcard ride" style="margin-top:14px;display:flex;align-items:center;gap:14px;text-align:left" data-a="go" data-v="requests">
-      <div style="background:rgba(255,122,69,.2);color:#FFB18F;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none">${ic('users',22)}</div>
-      <div class="grow"><b style="font-size:16px">${newReq ? `${newReq} new request${newReq > 1 ? 's' : ''}` : 'No new requests'}</b><div class="small muted">Wed 2 Dec · 7:00 am</div></div>${ic('chev',20)}
-    </button>
+  return `<div class="lift" style="margin-top:-44px">${mine.map(myRideCard).join('')}</div>
     <button class="btn btn-secondary" style="margin-top:16px" data-a="go" data-v="offer">${ic('plus',20)} Offer another ride</button>`;
 }
 
 screens.home = () => {
-  const n = unreadCount();
+  const n = unreadCount(), u = U();
   return `
   <div class="content has-tab">
     <div class="band">
       ${bandArt(250)}
       <div class="between" style="padding:6px 0 18px">
-        <div class="row" style="gap:12px">${av(me(), 'sm')}<div><div class="small muted">Good morning,</div><h1 style="font-size:26px">${me().first}</h1></div></div>
+        <div class="row" style="gap:12px">${av(ME(), 'sm')}<div><div class="small muted">Good morning,</div><h1 style="font-size:26px">${ME().first}</h1></div></div>
         <button class="iconbtn glass" data-a="go" data-v="notifications" aria-label="Notifications">${ic('bell',22)}${n ? `<span class="badge-dot">${n}</span>` : ''}</button>
       </div>
       <div class="seg on-dark" role="tablist">
-        <button class="${S.mode === 'find' ? 'on' : ''}" data-a="mode" data-v="find">${ic('nav',16)} Find a ride</button>
-        <button class="${S.mode === 'offer' ? 'on' : ''}" data-a="mode" data-v="offer">${ic('car',18)} Offer a ride</button>
+        <button class="${u.mode === 'find' ? 'on' : ''}" data-a="mode" data-v="find">${ic('nav',16)} Find a ride</button>
+        <button class="${u.mode === 'offer' ? 'on' : ''}" data-a="mode" data-v="offer">${ic('car',18)} Offer a ride</button>
       </div>
     </div>
-    <div class="pad">${S.mode === 'find' ? homeFind() : homeOffer()}</div>
+    <div class="pad">${u.mode === 'find' ? homeFind() : homeOffer()}</div>
   </div>
   ${tabbar('home')}`;
 };
 
 screens.ride = id => {
-  const r = ride(id) || RIDES[0];
-  const st = S.req[r.id];
+  const r = rideById(id) || W.rides[0], d = USERS[r.driver], day = U().day;
+  const q = myLatestReq(r.id, day);
+  const st = q && ['pending','confirmed','declined'].includes(q.status) ? q.status : null;
+  const left = leftOn(r, day), t = ttDay(S.persona, day);
+  let fit = '';
+  if (t && t.on){
+    const gap = toMin(t.a) - r.arrMin, lv = toMin(t.l);
+    fit = `<div class="fit">${ic('cal',16)}<div><b>Your ${day}: ${fmtT(t.a)} – ${fmtT(t.l)}</b><div class="small muted">${gap >= 0 ? `Arrives ${gap} min before your first class` : `Arrives ${-gap} min after your first class`} · returns ${r.ret}${r.retMin === lv ? ', right when you finish' : r.retMin > lv ? `, ${r.retMin - lv} min after you finish` : `, ${lv - r.retMin} min before you finish`}</div></div></div>`;
+  }
+  let cta;
+  if (r.driver === S.persona) cta = `<button class="btn btn-primary" data-a="go" data-v="requests/${r.id}">Manage requests</button>`;
+  else if (st === 'pending') cta = `<button class="btn btn-primary" disabled>${ic('clock',20)} Request sent</button>`;
+  else if (st === 'confirmed') cta = `<button class="btn btn-primary" data-a="go" data-v="trip/${q.id}">View trip</button>`;
+  else if (left === 0) cta = `<button class="btn btn-primary" disabled>Ride full on ${day}</button>`;
+  else cta = `<button class="btn btn-primary" data-a="request" data-v="${r.id}">${st === 'declined' ? 'Request again' : 'Request a seat'} · AED ${r.price}</button>`;
   return `
   <div class="content">
     <div class="band" style="padding-bottom:70px;text-align:center">
@@ -759,30 +924,32 @@ screens.ride = id => {
         <b style="font-size:15px">Ride details</b>
         <span style="width:42px"></span>
       </div>
-      <div style="display:flex;justify-content:center;margin-top:6px">${av(r, 'lg')}</div>
-      <h2 style="margin-top:14px;font-size:25px;display:flex;justify-content:center;gap:6px;align-items:center">${r.name} <span style="color:#7FE3C9;display:inline-flex">${ic('shield',20)}</span></h2>
-      <div class="small muted" style="margin-top:3px">${r.year}</div>
+      <div style="display:flex;justify-content:center;margin-top:6px">${av(d, 'lg')}</div>
+      <h2 style="margin-top:14px;font-size:25px;display:flex;justify-content:center;gap:6px;align-items:center">${d.name} <span style="color:#7FE3C9;display:inline-flex">${ic('shield',20)}</span></h2>
+      <div class="small muted" style="margin-top:3px">${d.year}</div>
       <div style="display:flex;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap">
         <span class="pill on-dark">${ic('shield',13)} Verified · rit.edu</span>
-        <span class="pill on-dark">${starIc(13)} ${r.rating} · ${r.trips} rides</span>
+        <span class="pill on-dark">${starIc(13)} ${d.rating} · ${d.rides} rides</span>
       </div>
     </div>
     <div class="pad" style="padding-bottom:20px">
       <div class="card lift tiles" style="padding:16px 8px">
         <div><b>${r.exp.split(' ')[0]} yrs</b><span>driving</span></div>
-        <div><b>${r.gender === 'F' ? 'Woman' : 'Man'}</b><span>driver</span></div>
+        <div><b>${d.gender === 'F' ? 'Woman' : 'Man'}</b><span>driver</span></div>
         <div><b>${r.mutual}</b><span>mutual classmates</span></div>
       </div>
-      <div class="label">Trip · ${dayLabel(S.day)}</div>
+      ${st === 'declined' ? `<div class="warn" style="display:flex;margin-top:14px;padding:11px 13px;background:var(--red-bg);color:var(--red)">${ic('x',16)} ${d.first} declined your last request for ${day}. You can try again or pick another ride.</div>` : ''}
+      ${fit}
+      <div class="label">Trip · ${dayLabel(day)}</div>
       <div class="card"><div class="dl">
-        <div class="dr"><span class="ib">${ic('pin',18)}</span><div class="grow"><b>${r.dep} am · ${r.pickup}</b><small>Pickup in ${r.area}</small></div></div>
+        <div class="dr"><span class="ib">${ic('pin',18)}</span><div class="grow"><b>${r.dep} am · ${r.pickups[0][0]}</b><small>Pickup · or ${r.pickups[1][0]} at ${r.pickups[1][1]}</small></div></div>
         <div class="dr"><span class="ib">${ic('school',18)}</span><div class="grow"><b>${r.arr} am · RIT Dubai</b><small>Main entrance, Dubai Silicon Oasis</small></div></div>
         <div class="dr"><span class="ib">${ic('repeat',18)}</span><div class="grow"><b>Return at ${r.ret}</b><small>Same pickup point on the way back</small></div></div>
-        <div class="dr"><span class="ib">${ic('car',18)}</span><div class="grow"><b>${r.car}</b><small class="row" style="gap:7px;display:flex">${seatsHtml(r.seats, r.left)}${r.left} of ${r.seats} seats left</small></div></div>
+        <div class="dr"><span class="ib">${ic('car',18)}</span><div class="grow"><b>${r.car}</b><small class="row" style="gap:7px;display:flex">${seatsHtml(r.seats, left)}${left} of ${r.seats} seats left on ${day}</small></div></div>
       </div></div>
       <div class="label">Price &amp; rules</div>
       <div class="card">
-        <div class="between"><div><b>Petrol share</b><div class="small muted">Pay ${r.first} after the ride · cash or transfer</div></div><div class="price"><span class="cur">AED</span>${r.price}</div></div>
+        <div class="between"><div><b>Petrol share</b><div class="small muted">Pay ${d.first} after the ride · cash or transfer</div></div><div class="price"><span class="cur">AED</span>${r.price}</div></div>
         <div style="border-top:1px solid var(--line);margin:14px 0 12px"></div>
         <div class="between"><div class="row" style="gap:8px">${ic('clock',18)}<b class="small">Free cancellation up to ${r.notice} hours before pickup</b></div>
           <button class="iconbtn" style="width:32px;height:32px;color:var(--ink-2)" data-a="policy" data-v="${r.id}" aria-label="Cancellation policy">${ic('info',18)}</button></div>
@@ -791,48 +958,62 @@ screens.ride = id => {
     </div>
   </div>
   <div class="sticky-cta">
-    <button class="btn btn-secondary" style="width:auto;padding:0 17px" data-a="go" data-v="chat" aria-label="Message ${r.first}">${ic('msg',22)}</button>
-    ${st === 'pending' ? `<button class="btn btn-primary" disabled>${ic('clock',20)} Request sent</button>`
-      : st === 'confirmed' ? `<button class="btn btn-primary" data-a="go" data-v="trip/${r.id}">View trip</button>`
-      : `<button class="btn btn-primary" data-a="request" data-v="${r.id}">Request a seat · AED ${r.price}</button>`}
+    ${r.driver !== S.persona ? `<button class="btn btn-secondary" style="width:auto;padding:0 17px" data-a="msgDriver" data-v="${r.id}" aria-label="Message ${d.first}">${ic('msg',22)}</button>` : ''}
+    ${cta}
   </div>`;
 };
 
-screens.trips = () => {
-  const tab = S.tripsTab;
-  const tabs = `<div class="tabs">${[['upcoming','Upcoming'],['pending','Requests'],['past','Past']].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-a="tripsTab" data-v="${k}">${l}</button>`).join('')}</div>`;
-  let body = '';
-  if (S.persona === 'lina'){
-    const appr = S.dreqs.filter(d => d.status === 'approved');
-    if (tab === 'upcoming') body = `<button class="card ride" data-a="go" data-v="requests"><div class="between"><b>Driving · Wed 2 Dec</b>${statusPill('confirmed')}</div>
-      <div class="leg"><div><div class="t">7:00</div><div class="where">Al Mamzar</div></div><div class="legline"><span class="dur">1h 55m</span></div><div style="text-align:right"><div class="t">8:55</div><div class="where">RIT Dubai</div></div></div>
-      <div class="foot"><span>${ic('users',14)} ${appr.length} of 3 riders confirmed</span><span>AED 10 / rider</span></div></button>`;
-    else if (tab === 'pending') body = S.dreqs.filter(d => d.status === 'new').map(d => `<button class="card ride" data-a="go" data-v="requests"><div class="row">${av(d, 'sm')}<div class="grow"><b>${d.name}</b><div class="meta">wants a seat · Wed 7:00</div></div><span class="pill p-pending"><i></i>Awaiting approval</span></div></button>`).join('') || emptyBlock('No requests waiting');
-    else body = pastCard('Mon 24 Nov','Driving · 2 riders','AED 20 received');
-  } else {
-    const ids = Object.keys(S.req);
-    const up = ids.filter(k => S.req[k] === 'confirmed'), pe = ids.filter(k => S.req[k] === 'pending');
-    if (tab === 'upcoming') body = up.length ? up.map(k => tripCard(ride(k), 'confirmed')).join('') : emptyBlock('No upcoming trips', 'Find a ride from Home. Confirmed rides show up here.');
-    else if (tab === 'pending') body = pe.length ? pe.map(k => tripCard(ride(k), 'pending')).join('') : emptyBlock('No pending requests');
-    else body = pastCard('Mon 24 Nov','Omar Khalid · Al Taawun → RIT Dubai','AED 12 paid') + (ids.some(k => S.req[k] === 'completed') ? pastCard('Wed 2 Dec','Lina Haddad · Al Nahda → RIT Dubai', S.paid ? 'AED 10 paid' : 'AED 10 · not marked paid') : '') + (ids.some(k => S.req[k] === 'cancelled') ? `<div class="card" style="margin-top:12px"><div class="between"><b>Wed 2 Dec · Lina Haddad</b>${statusPill('cancelled')}</div><div class="meta" style="margin-top:6px">${S.lateCancel ? 'Late cancellation · AED 10 fee' : 'Cancelled in time · no fee'}</div></div>` : '');
-  }
-  return `${hdr('My trips', {back:false})}
-  <div class="content has-tab"><div class="pad">${tabs}<div style="height:16px"></div>${body}</div></div>${tabbar('trips')}`;
-};
-function tripCard(r, st){
-  return `<button class="card ride" data-a="go" data-v="trip/${r.id}">
-    <div class="between"><b>${dayLabel(S.day)}</b>${st === 'pending' ? '<span class="pill p-pending"><i></i>Awaiting approval</span>' : statusPill(st)}</div>
-    <div class="leg"><div><div class="t">${r.dep}</div><div class="where">${r.pickup}</div></div><div class="legline"><span class="dur">${dur(r)}</span></div><div style="text-align:right"><div class="t">${r.arr}</div><div class="where">RIT Dubai</div></div></div>
-    <div class="foot"><span class="row" style="gap:8px">${av(r, 'sm')}<b style="color:var(--ink)">${r.name}</b></span><b style="color:var(--ink);font-size:15px">AED ${r.price}</b></div>
+// ----- My trips -----
+function riderTripCard(q){
+  const r = rideById(q.ride), d = USERS[r.driver];
+  const pill = q.status === 'pending' ? '<span class="pill p-pending"><i></i>Awaiting approval</span>' : statusPill(q.status === 'confirmed' && stepOf(r.id, q.day) > 0 && stepOf(r.id, q.day) < 4 ? 'live' : q.status);
+  return `<button class="card ride" data-a="go" data-v="trip/${q.id}">
+    <div class="between"><b>${dayLabel(q.day)}${q.repeat ? ' · weekly' : ''}</b>${pill}</div>
+    ${legHtml(r.pickups[q.pick][1], r.pickups[q.pick][0], r.arr, 'RIT Dubai', dur(r))}
+    <div class="foot"><span class="row" style="gap:8px">${av(d, 'sm')}<b style="color:var(--ink)">${d.name}</b></span><b style="color:var(--ink);font-size:15px">AED ${r.price}</b></div>
   </button>`;
 }
-function pastCard(d, t, s){ return `<div class="card" style="margin-top:12px"><div class="between"><b>${d}</b>${statusPill('completed')}</div><div class="meta" style="margin-top:6px">${t}</div><div class="meta">${ic('check',13)} ${s}</div></div>`; }
-function emptyBlock(t, s = ''){ return `<div class="empty"><div class="circ">${ic('trips',34)}</div><b style="color:var(--ink)">${t}</b>${s ? `<p class="small" style="margin:6px 0 0">${s}</p>` : ''}</div>`; }
+function pastCard(d, t, s, pill = 'completed'){ return `<div class="card" style="margin-top:12px"><div class="between"><b>${d}</b>${statusPill(pill)}</div><div class="meta" style="margin-top:6px">${t}</div><div class="meta">${ic(pill === 'completed' ? 'check' : 'info',13)} ${s}</div></div>`; }
 
-function mapSvg(step){
+screens.trips = () => {
+  const u = U(), tab = u.tripsTab;
+  const isDriver = myRides().length > 0 && u.mode === 'offer';
+  const tabs = `<div class="tabs">${[['upcoming','Upcoming'],['pending','Requests'],['past','Past']].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-a="tripsTab" data-v="${k}">${l}</button>`).join('')}</div>`;
+  let body = '';
+  if (isDriver){
+    if (tab === 'upcoming'){
+      const items = [];
+      myRides().forEach(r => DAYS.forEach(dd => { if (!r.days.includes(dd.k)) return; const c = onboardOn(r, dd.k); if (c.length) items.push({r, day:dd.k, c}); }));
+      body = items.map(({r, day, c}) => `<button class="card ride" data-a="go" data-v="drive/${r.id}~${day}"><div class="between"><b>Driving · ${dayLabel(day)}</b>${statusPill(stepOf(r.id, day) > 0 && stepOf(r.id, day) < 4 ? 'live' : stepOf(r.id, day) === 4 ? 'completed' : 'confirmed')}</div>
+        ${legHtml(r.dep, r.pickups[0][0], r.arr, 'RIT Dubai', dur(r))}
+        <div class="foot"><span class="row" style="gap:4px">${c.map(q => av(USERS[q.rider], 'sm')).join('')}<span style="margin-left:6px">${c.length} of ${r.seats} riders</span></span><span>AED ${r.price} / rider</span></div></button>`).join('') || emptyBlock('No confirmed riders yet', 'Approve requests and your trips show up here.');
+    } else if (tab === 'pending'){
+      body = pendingForMe().map(q => { const ru = USERS[q.rider], r = rideById(q.ride); return `<button class="card ride" data-a="go" data-v="requests/${r.id}"><div class="row">${av(ru, 'sm')}<div class="grow"><b>${ru.name}</b><div class="meta">wants a seat · ${dayLabel(q.day)} ${r.pickups[q.pick][1]}</div></div><span class="pill p-pending"><i></i>Awaiting approval</span></div></button>`; }).join('') || emptyBlock('No requests waiting');
+    } else {
+      const done = W.reqs.filter(q => q.status === 'completed' && rideById(q.ride).driver === S.persona);
+      body = done.map(q => pastCard(dayLabel(q.day), `Driving · ${USERS[q.rider].name}`, q.paid ? `AED ${rideById(q.ride).price} paid (${q.payBy.toLowerCase()}) · ★${q.rating}` : 'Payment not marked yet')).join('') + W.past[S.persona].map(p => pastCard(p.d, p.t, p.s)).join('');
+    }
+  } else {
+    const mine = W.reqs.filter(q => q.rider === S.persona);
+    if (tab === 'upcoming'){ const up = mine.filter(q => q.status === 'confirmed'); body = up.length ? up.map(riderTripCard).join('') : emptyBlock('No upcoming trips', 'Find a ride from Home. Confirmed rides show up here.'); }
+    else if (tab === 'pending'){ const pe = mine.filter(q => ['pending','declined'].includes(q.status)).sort((a, b) => b.ts - a.ts); body = pe.length ? pe.map(riderTripCard).join('') : emptyBlock('No pending requests'); }
+    else {
+      body = mine.filter(q => q.status === 'completed').map(q => { const r = rideById(q.ride); return pastCard(dayLabel(q.day), `${USERS[r.driver].name} · ${r.pickups[q.pick][0]} → RIT Dubai`, q.paid ? `AED ${r.price} paid` : `AED ${r.price} · not marked paid`); }).join('')
+        + mine.filter(q => q.status === 'cancelled').map(q => { const r = rideById(q.ride); return pastCard(dayLabel(q.day) + ' · ' + USERS[r.driver].first, 'Cancelled by you', q.late ? `Late cancellation · AED ${r.price} fee` : 'Cancelled in time · no fee', 'cancelled'); }).join('')
+        + W.past[S.persona].map(p => pastCard(p.d, p.t, p.s)).join('');
+    }
+  }
+  const sub = myRides().length ? `<div class="seg" style="margin-bottom:12px"><button class="${!isDriver ? 'on' : ''}" data-a="tripsRole" data-v="find">As rider</button><button class="${isDriver ? 'on' : ''}" data-a="tripsRole" data-v="offer">As driver</button></div>` : '';
+  return `${hdr('My trips', {back:false})}
+  <div class="content has-tab"><div class="pad">${sub}${tabs}<div style="height:16px"></div>${body}</div></div>${tabbar('trips')}`;
+};
+
+// ----- Map -----
+function mapSvg(step, initials = 'LH', c1 = '#6D28D9', c2 = '#C026D3'){
   const pos = [[62,262],[62,262],[150,214],[232,170],[318,104]];
   const [cx, cy] = pos[Math.min(step, 4)];
-  return `<svg viewBox="0 0 390 330" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map showing the route from Al Nahda to RIT Dubai">
+  return `<svg viewBox="0 0 390 330" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map of the route to RIT Dubai">
+    <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
     <rect width="390" height="330" fill="#E1EAE6"/>
     <path d="M0 0 H150 C 120 40, 70 60, 0 70 Z" fill="#C9DFEA"/><text x="18" y="30" font-size="10" font-weight="600" fill="#6B8FA3" font-family="Inter,sans-serif" font-style="italic">Creek</text>
     <g fill="#D7E9D9"><path d="M250 210 h70 a10 10 0 0 1 10 10 v40 a10 10 0 0 1 -10 10 h-70 a10 10 0 0 1 -10 -10 v-40 a10 10 0 0 1 10 -10z"/><circle cx="96" cy="300" r="26"/></g>
@@ -845,45 +1026,57 @@ function mapSvg(step){
     <polyline points="62,262 110,236 150,214 190,192 232,170 276,140 318,104" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
     <polyline points="62,262 110,236 150,214 190,192 232,170 276,140 318,104" fill="none" stroke="#0E6B5C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" ${step >= 3 ? '' : 'stroke-dasharray="1 10"'} />
     <g transform="translate(62 262)"><circle r="13" fill="#fff" stroke="#0E6B5C" stroke-width="4"/><circle r="4" fill="#0E6B5C"/></g>
-    <text x="34" y="296" font-size="11" font-weight="700" fill="#2C3E39" font-family="Inter,sans-serif">Al Nahda Park gate</text>
+    <text x="34" y="296" font-size="11" font-weight="700" fill="#2C3E39" font-family="Inter,sans-serif">Pickup</text>
     <g transform="translate(318 104)"><path d="M0 -30 C-12 -30 -19 -21 -19 -12 C-19 1 0 14 0 14 C0 14 19 1 19 -12 C19 -21 12 -30 0 -30Z" fill="#0F1F1C"/><circle cy="-12" r="8" fill="#FF7A45"/></g>
     <text x="232" y="92" font-size="11" font-weight="800" fill="#0F1F1C" font-family="'Bricolage Grotesque',Inter,sans-serif">RIT Dubai</text>
-    ${step >= 1 ? `<g transform="translate(${cx} ${cy})"><circle class="pulse" r="12" fill="#6D28D9"/><circle r="15" fill="#fff"/><circle r="12" fill="url(#lg)"/><text y="4" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff" font-family="Inter,sans-serif">LH</text></g>` : ''}
-    <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6D28D9"/><stop offset="1" stop-color="#C026D3"/></linearGradient></defs>
+    ${step >= 1 ? `<g transform="translate(${cx} ${cy})"><circle class="pulse" r="12" fill="${c1}"/><circle r="15" fill="#fff"/><circle r="12" fill="url(#lg)"/><text y="4" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff" font-family="Inter,sans-serif">${initials}</text></g>` : ''}
   </svg>`;
 }
 
+// ----- Rider: trip -----
 screens.trip = id => {
-  const rid = id || activeRideId();
-  const r = ride(rid) || RIDES[0];
-  const st = S.req[r.id] || 'confirmed';
-  if (st === 'pending') return `
-    ${hdr(dayLabel(S.day) + ' · ' + r.dep + ' am')}
+  let q = reqById(id) || activeReq();
+  if (!q) return `${hdr('Your trip')}<div class="content"><div class="pad">${emptyBlock('No active trip', 'Request a seat from Home and it shows up here.')}<button class="btn btn-primary" data-a="go" data-v="home">Find a ride</button></div></div>`;
+  const r = rideById(q.ride), d = USERS[r.driver], pk = r.pickups[q.pick];
+  if (q.status === 'pending') return `
+    ${hdr(dayLabel(q.day) + ' · ' + pk[1] + ' am')}
     <div class="content"><div class="pad">
       <div class="card" style="text-align:center;padding:28px 18px">
         <div class="success" style="background:var(--amber-bg);color:var(--amber)">${ic('clock',40)}</div>
-        <h2 style="margin-top:18px">Waiting for ${r.first} to respond</h2>
+        <h2 style="margin-top:18px">Waiting for ${d.first} to respond</h2>
         <p style="margin:10px 0 0">${statusPill('pending')}</p>
-        <p class="muted small">We’ll notify you as soon as ${r.first} accepts. Most drivers reply within a few hours.</p>
+        <p class="muted small">We’ll notify you as soon as ${d.first} answers. Most drivers reply within a few hours.</p>
       </div>
       <div class="card"><div class="dl">
-        <div class="dr"><span class="ib">${ic('pin',18)}</span><div><b>${r.dep} am · ${r.pickup}</b><small>Pickup</small></div></div>
+        <div class="dr"><span class="ib">${ic('pin',18)}</span><div><b>${pk[1]} am · ${pk[0]}</b><small>Pickup${q.repeat ? ' · every ' + q.day : ''}</small></div></div>
         <div class="dr"><span class="ib">${ic('wallet',18)}</span><div><b>AED ${r.price}</b><small>Pay after the ride</small></div></div>
       </div></div>
     </div></div>`;
-  if (st === 'cancelled') return `${hdr('Trip cancelled')}<div class="content"><div class="pad">${emptyBlock('This trip was cancelled', (S.lateCancel ? 'A late-cancellation fee of AED ' + r.price + ' was added. ' : 'No fee was charged. ') + r.first + ' has been notified and the seat is open again.')}<button class="btn btn-primary" data-a="go" data-v="home">Find another ride</button></div></div>`;
-  const step = S.step;
+  if (q.status === 'declined') return `
+    ${hdr('Request declined')}
+    <div class="content"><div class="pad">
+      <div class="card" style="text-align:center;padding:28px 18px">
+        <div class="success" style="background:var(--red-bg);color:var(--red)">${ic('x',40)}</div>
+        <h2 style="margin-top:18px">${d.first} couldn’t take you on ${q.day}</h2>
+        <p class="muted small">No fee was charged. Other drivers on your route can still take you.</p>
+      </div>
+      <button class="btn btn-primary" style="margin-top:16px" data-a="findOther" data-v="${q.day}">See other rides for ${q.day}</button>
+    </div></div>`;
+  if (q.status === 'cancelled') return `${hdr('Trip cancelled')}<div class="content"><div class="pad">${emptyBlock('This trip was cancelled', (q.late ? 'A late-cancellation fee of AED ' + r.price + ' was added. ' : 'No fee was charged. ') + d.first + ' has been notified and the seat is open again.')}<button class="btn btn-primary" data-a="findOther" data-v="${q.day}">Find another ride</button></div></div>`;
+  if (q.status === 'completed') return `${hdr('Trip complete')}<div class="content"><div class="pad">${emptyBlock('Trip complete', `You rated ${d.first} ★${q.rating}. ${q.paid ? 'Marked as paid.' : 'Not marked as paid yet.'}`, 'check')}</div></div>`;
+  const step = stepOf(r.id, q.day);
   const labels = ['Confirmed','Leaving','On the way','Picked up','Arrived'];
-  const eta = [['Tomorrow','Pickup at 7:00 am from ' + r.pickup], ['10 min','until Lina leaves home'], ['12 min','Lina is on the way to you'], ['8:55','Arriving at RIT Dubai'], ['Arrived','at RIT Dubai']][step];
+  const eta = [['Tomorrow', `Pickup at ${pk[1]} am from ${pk[0]}`], ['10 min', `until ${d.first} leaves home`], ['12 min', `${d.first} is on the way to you`], [r.arr, 'Arriving at RIT Dubai'], ['Arrived', 'at RIT Dubai']][step];
   const pill = step === 0 ? statusPill('confirmed') : step < 4 ? statusPill('live') : statusPill('completed');
+  const tid = ensureThread(r.driver, q.rider, r.id);
   return `
   <div class="content">
-    <div class="mapwrap">${mapSvg(step)}
+    <div class="mapwrap">${mapSvg(step, d.ini, d.color, d.color2)}
       <div class="float"><button class="iconbtn" data-a="back" aria-label="Back">${ic('back',22)}</button>${pill.replace('class="pill', 'style="box-shadow:var(--sh1)" class="pill')}</div>
     </div>
     <div class="eta">
       <div class="grow"><div class="big">${eta[0]}</div><div class="small muted" style="margin-top:4px">${eta[1]}</div>
-        ${step >= 1 && step < 4 ? `<div class="cap" style="margin-top:4px">Location updated ${S.etaFresh ? 'just now' : '3 min ago'}</div>` : ''}</div>
+        ${step >= 1 && step < 4 ? `<div class="cap" style="margin-top:4px">Location updated ${U().etaFresh ? 'just now' : '3 min ago'}</div>` : ''}</div>
       <button class="iconbtn" data-a="refreshEta" aria-label="Refresh ETA">${ic('refresh',17)}</button>
     </div>
     <div class="pad" style="padding-bottom:24px">
@@ -891,42 +1084,81 @@ screens.trip = id => {
         <div class="track">${labels.map((l, i) => `<div class="st ${i < step ? 'done' : i === step ? 'cur' : ''}"><span class="b">${i < step ? ic('check',12) : ''}</span>${l}</div>`).join('')}</div>
       </div>
       <div class="card">
-        <div class="row">${av(r)}
-          <div class="grow"><div class="name">${r.name} <span class="vbadge">${ic('shield',16)}</span></div><div class="meta">${r.car} · ${r.plate}</div></div></div>
+        <div class="row">${av(d)}
+          <div class="grow"><div class="name">${d.name} <span class="vbadge">${ic('shield',16)}</span></div><div class="meta">${r.car} · ${r.plate}</div></div></div>
         <div style="display:flex;gap:10px;margin-top:14px">
-          <button class="btn btn-secondary btn-sm" data-a="go" data-v="chat">${ic('msg',18)} Message</button>
-          <button class="btn btn-secondary btn-sm" data-a="toast" data-v="Calling Lina… (number stays hidden)">${ic('phone',18)} Call</button>
+          <button class="btn btn-secondary btn-sm" data-a="go" data-v="thread/${tid}">${ic('msg',18)} Message</button>
+          <button class="btn btn-secondary btn-sm" data-a="toast" data-v="Calling ${d.first}… (number stays hidden)">${ic('phone',18)} Call</button>
         </div>
       </div>
       <div class="card"><div class="dl">
-        <div class="dr"><span class="ib">${ic('pin',18)}</span><div class="grow"><b>${r.dep} am · ${r.pickup}</b><small>Your pickup point</small></div></div>
+        <div class="dr"><span class="ib">${ic('pin',18)}</span><div class="grow"><b>${pk[1]} am · ${pk[0]}</b><small>Your pickup point · ${dayLabel(q.day)}${q.repeat ? ' (weekly)' : ''}</small></div></div>
         <div class="dr"><span class="ib">${ic('wallet',18)}</span><div class="grow"><b>AED ${r.price} petrol share</b><small>Pay after the ride</small></div></div>
       </div></div>
-      ${step < 3 ? (step === 0 ? `<div class="warn" style="display:flex;margin-top:14px;padding:11px 13px;background:var(--green-bg);color:var(--green)">${ic('check',16)} Free cancellation until 3:00 am on ${dayLabel(S.day)}.</div>` : `<div class="warn" style="display:flex;margin-top:14px;padding:11px 13px">${ic('info',16)} Less than ${r.notice} hours to pickup. Cancelling now costs AED ${r.price}.</div>`) + `
-      <div style="text-align:center;margin-top:16px"><button class="link link-red" data-a="cancelTrip" data-v="${r.id}">Cancel trip</button></div>` : ''}
-      ${step === 4 ? `<button class="btn btn-primary" style="margin-top:16px" data-a="go" data-v="rate">Rate &amp; pay Lina</button>` : ''}
+      ${step < 3 ? (step === 0 ? `<div class="warn" style="display:flex;margin-top:14px;padding:11px 13px;background:var(--green-bg);color:var(--green)">${ic('check',16)} Free cancellation until ${cutoffText(pk[1], r.notice, q.day)}.</div>` : `<div class="warn" style="display:flex;margin-top:14px;padding:11px 13px">${ic('info',16)} Less than ${r.notice} hours to pickup. Cancelling now costs AED ${r.price}.</div>`) + `
+      <div style="text-align:center;margin-top:16px"><button class="link link-red" data-a="cancelTrip" data-v="${q.id}">Cancel trip</button></div>` : ''}
+      ${step === 4 ? `<button class="btn btn-primary" style="margin-top:16px" data-a="go" data-v="rate/${q.id}">Rate &amp; pay ${d.first}</button>` : ''}
     </div>
   </div>`;
 };
 
+// ----- Driver: drive -----
+screens.drive = arg => {
+  const [rid, day] = (arg || '').split('~');
+  const r = rideById(rid) || myRides()[0];
+  if (!r) return `${hdr('Driving')}<div class="content"><div class="pad">${emptyBlock('No ride to drive')}</div></div>`;
+  const dk = day || r.days[0], step = stepOf(r.id, dk), riders = onboardOn(r, dk);
+  const labels = ['Confirmed','Leaving','On the way','Picked up','Arrived'];
+  const next = ['I’m leaving soon','Start driving','Picked up riders','Arrived at RIT Dubai'][step];
+  const eta = [[r.dep, `Pickup at ${r.pickups[0][0]}`], ['Leaving', 'Riders were told you leave in 10 min'], ['12 min', 'to the first pickup'], [r.arr, 'Arriving at RIT Dubai'], ['Arrived', 'Trip complete']][step];
+  return `
+  <div class="content">
+    <div class="mapwrap">${mapSvg(step, ME().ini, ME().color, ME().color2)}
+      <div class="float"><button class="iconbtn" data-a="back" aria-label="Back">${ic('back',22)}</button>${(step === 0 ? statusPill('confirmed') : step < 4 ? statusPill('live') : statusPill('completed')).replace('class="pill', 'style="box-shadow:var(--sh1)" class="pill')}</div>
+    </div>
+    <div class="eta"><div class="grow"><div class="big">${eta[0]}</div><div class="small muted" style="margin-top:4px">Driving · ${dayLabel(dk)} · ${eta[1]}</div></div></div>
+    <div class="pad" style="padding-bottom:24px">
+      <div class="card" style="margin-top:14px"><div class="track">${labels.map((l, i) => `<div class="st ${i < step ? 'done' : i === step ? 'cur' : ''}"><span class="b">${i < step ? ic('check',12) : ''}</span>${l}</div>`).join('')}</div></div>
+      <div class="label">Riders (${riders.length} of ${r.seats})</div>
+      <div class="card" style="padding:4px 16px">${riders.length ? riders.map(q => { const ru = USERS[q.rider]; const tid = ensureThread(r.driver, q.rider, r.id); return `<div class="listrow" style="cursor:default">${av(ru, 'sm')}<div class="grow"><b class="small">${ru.name}</b><div class="cap" style="font-size:12px">${r.pickups[q.pick][1]} am · ${r.pickups[q.pick][0]}</div>${step === 4 ? `<div class="small" style="margin-top:2px;color:${q.status === 'completed' && q.paid ? 'var(--green)' : 'var(--ink-2)'}">${q.status === 'completed' ? (q.paid ? `Paid AED ${r.price} (${q.payBy.toLowerCase()}) · ★${q.rating}` : 'Rated, payment not marked') : 'Not paid yet'}</div>` : ''}</div><button class="iconbtn" style="background:var(--grey-bg)" data-a="go" data-v="thread/${tid}" aria-label="Message ${ru.first}">${ic('msg',18)}</button></div>`; }).join('') : emptyBlock('No riders on this day', '', 'users')}</div>
+    </div>
+  </div>
+  ${step < 4 && riders.length ? `<div class="sticky-cta"><button class="btn btn-primary" data-a="driveStep" data-v="${r.id}~${dk}">${next}</button></div>` : ''}`;
+};
+
+// ----- Messages -----
 screens.chat = () => {
-  const r = ride(activeRideId()) || RIDES[0];
+  const list = myThreads().sort((a, b) => (b[1].unread[S.persona] || 0) - (a[1].unread[S.persona] || 0));
+  return `${hdr('Messages', {back:false})}
+  <div class="content has-tab"><div class="pad">
+    ${list.length ? list.map(([tid, th]) => { const o = USERS[otherOf(th)], last = th.msgs[th.msgs.length - 1], un = th.unread[S.persona] || 0; const r = rideById(th.ride);
+      return `<button class="notif" style="width:100%;text-align:left;font:inherit;border:0;align-items:center" data-a="go" data-v="thread/${tid}">${av(o, 'sm')}<div class="grow" style="min-width:0"><div class="between"><b class="small">${o.name}</b><span class="cap">${last ? last.at : ''}</span></div><div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${last ? (last.from === S.persona ? 'You: ' : '') + esc(last.t) : 'Say hello about your ' + (r ? r.dep + ' am ride' : 'ride')}</div></div>${un ? `<span class="badge-dot" style="position:static;border-color:#fff">${un}</span>` : ''}</button>`; }).join('')
+    : emptyBlock('No messages yet', 'Message a driver from a ride, or your riders from a trip.', 'inbox')}
+  </div></div>${tabbar('chat')}`;
+};
+screens.thread = tid => {
+  const th = W.chats[tid];
+  if (!th) return screens.chat();
+  th.unread[S.persona] = 0;
+  const o = USERS[otherOf(th)], r = rideById(th.ride);
+  const quick = r && r.driver === S.persona ? ['I’m at the pickup point','Leaving now','Running 5 min late'] : ['I’m at the pickup point','Running 5 min late','See you at 7!'];
   return `
   <div class="hdr" style="background:var(--card);box-shadow:0 4px 14px rgba(6,47,41,.06);padding-left:18px">
-    ${av(r, 'sm')}
-    <div class="grow"><div class="name small" style="font-size:15px">${r.name} <span class="vbadge">${ic('shield',14)}</span></div><div class="cap" style="font-size:12px">Wed ride · 7:00 am</div></div>
+    ${av(o, 'sm')}
+    <div class="grow"><div class="name small" style="font-size:15px">${o.name} <span class="vbadge">${ic('shield',14)}</span></div><div class="cap" style="font-size:12px">${r ? `${r.days.join(', ')} ride · ${r.dep} am` : ''}</div></div>
     <button class="iconbtn" data-a="back" aria-label="Close">${ic('x',22)}</button>
   </div>
   <div class="content" id="msgs"><div class="msgs">
     <div class="cap" style="text-align:center;margin:4px 0 8px">Messages stay in Transit. Phone numbers are never shared.</div>
-    ${S.chat.map(m => `<div class="bub ${m.who}">${esc(m.t)}<time>${m.at}</time></div>`).join('')}
+    ${th.msgs.map(m => `<div class="bub ${m.from === S.persona ? 'me' : 'them'}">${esc(m.t)}<time>${m.at}</time></div>`).join('') || '<div class="cap" style="text-align:center">No messages yet.</div>'}
   </div></div>
-  <div style="flex:none;padding:8px 12px 0;background:var(--bg)"><div class="chips" style="margin:0;padding:2px 0 8px">${['I’m at the pickup point','Running 5 min late','See you at 7!'].map(q => `<button class="chip" data-a="quick" data-v="${esc(q)}">${q}</button>`).join('')}</div></div>
-  <div class="composer"><input class="input" id="chatIn" placeholder="Message ${r.first}…"><button class="sendbtn" data-a="send" aria-label="Send">${ic('send',18)}</button></div>`;
+  <div style="flex:none;padding:8px 12px 0;background:var(--bg)"><div class="chips" style="margin:0;padding:2px 0 8px">${quick.map(qq => `<button class="chip" data-a="quick" data-v="${esc(qq)}">${qq}</button>`).join('')}</div></div>
+  <div class="composer"><input class="input" id="chatIn" placeholder="Message ${o.first}…"><button class="sendbtn" data-a="send" aria-label="Send">${ic('send',18)}</button></div>`;
 };
 
+// ----- Offer -----
 screens.offer = () => {
-  const o = S.offer;
+  const o = U().offer;
   const times = ['06:30','06:45','07:00','07:15','07:30','07:45','08:00','08:15','08:30'];
   return `
   ${hdr('Offer a ride')}
@@ -942,7 +1174,7 @@ screens.offer = () => {
       <div class="field"><label>Repeat every</label><div class="wk">${DAYS.map(d => `<button class="${o.days.includes(d.k) ? 'on' : ''}" data-a="offerDay" data-v="${d.k}">${d.k}</button>`).join('')}</div></div>
       <div style="display:flex;gap:12px">
         <div class="field grow"><label>Departure</label><select class="input" data-in="offer.dep">${times.map(t => `<option ${t === o.dep ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
-        <div class="field grow"><label>Arrive (approx.)</label><input class="input" value="${arriveApprox(o.dep)}" disabled></div>
+        <div class="field grow"><label>Arrive (approx.)</label><input class="input" value="≈ ${hm(toMin(o.dep) + 115)}" disabled></div>
       </div>
       <div class="between" style="margin-bottom:${o.ret ? '14px' : '0'}"><b class="small">Also drive back from campus</b><label class="toggle"><input type="checkbox" ${o.ret ? 'checked' : ''} data-a="offerRet"><span></span></label></div>
       ${o.ret ? `<div class="field" style="margin:0"><label>Return departure</label><select class="input" data-in="offer.retTime">${['15:00','15:30','16:00','16:30','17:00','17:30'].map(t => `<option ${t === o.retTime ? 'selected' : ''}>${t}</option>`).join('')}</select></div>` : ''}
@@ -959,71 +1191,87 @@ screens.offer = () => {
     <button class="btn btn-primary" style="margin-top:22px" data-a="postRide">Post ride</button>
   </div></div>`;
 };
-function arriveApprox(dep){ const [h, m] = dep.split(':').map(Number); const t = h * 60 + m + 115; return `≈ ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; }
 
-screens.requests = () => {
-  const appr = S.dreqs.filter(d => d.status === 'approved').length;
-  const list = S.dreqs.filter(d => d.status !== 'declined');
+// ----- Driver: requests -----
+screens.requests = rid => {
+  const r = rideById(rid) || myRides()[0];
+  if (!r) return `${hdr('Ride requests')}<div class="content"><div class="pad">${emptyBlock('You have no posted rides', 'Offer a ride first.')}<button class="btn btn-primary" data-a="go" data-v="offer">Offer a ride</button></div></div>`;
+  const u = U(); const day = r.days.includes(u.reqDay) ? u.reqDay : r.days[0];
+  const filled = r.seats - leftOn(r, day);
+  const list = W.reqs.filter(q => q.ride === r.id && appliesTo(q, day) && q.status !== 'declined')
+    .sort((a, b) => ({pending:0, confirmed:1, completed:2, cancelled:3}[a.status] - {pending:0, confirmed:1, completed:2, cancelled:3}[b.status]));
+  const waiting = list.filter(q => q.status === 'pending').length;
   return `
   ${hdr('Ride requests')}
   <div class="content"><div class="pad" style="padding-bottom:24px">
     <div class="darkcard">
-      <div class="between"><div><b style="font-size:16px">Wed 2 Dec · 7:00 am</b><div class="small muted">Al Mamzar → RIT Dubai · AED 10</div></div>
-      <div style="text-align:right"><b style="font-family:var(--display);font-size:30px;line-height:1">${appr}<span style="opacity:.5">/3</span></b><div class="small muted">seats filled</div></div></div>
-      <div class="bar"><i style="width:${appr / 3 * 100}%"></i></div>
+      <div class="between"><div><b style="font-size:16px">${esc(r.from.split(',')[0])} → RIT Dubai</b><div class="small muted">${r.dep} am · AED ${r.price} · ${r.notice} h rule</div></div>
+      <div style="text-align:right"><b style="font-family:var(--display);font-size:30px;line-height:1">${filled}<span style="opacity:.5">/${r.seats}</span></b><div class="small muted">seats filled</div></div></div>
+      <div class="bar"><i style="width:${filled / r.seats * 100}%"></i></div>
+      <div class="daytabs">${r.days.map(dk => `<button class="${dk === day ? 'on' : ''}" data-a="reqDay" data-v="${dk}">${dayLabel(dk)}</button>`).join('')}</div>
     </div>
-    <div class="label">${list.filter(d => d.status === 'new').length} waiting for you</div>
-    ${list.length ? list.map(d => `
+    ${filled ? `<button class="btn btn-secondary btn-sm" style="margin-top:12px" data-a="go" data-v="drive/${r.id}~${day}">${ic('car',18)} Open ${day}’s trip</button>` : ''}
+    <div class="label">${waiting} waiting for you</div>
+    ${list.length ? list.map(q => { const ru = USERS[q.rider]; const pk = r.pickups[q.pick]; const tid = ensureThread(r.driver, q.rider, r.id); return `
       <div class="card">
-        <div class="row">${av(d)}
-          <div class="grow"><div class="name">${d.name} <span class="vbadge">${ic('shield',16)}</span></div>
-            <div class="meta">${d.year}</div>
-            <div class="meta">${d.rating ? `${starIc()} <b style="color:var(--ink)">${d.rating}</b> · ${d.rides} rides` : '<span class="pill p-live" style="height:22px">New member</span>'}</div></div></div>
+        <div class="row">${av(ru)}
+          <div class="grow"><div class="name">${ru.name} <span class="vbadge">${ic('shield',16)}</span></div>
+            <div class="meta">${ru.year}</div>
+            <div class="meta">${ru.rating ? `${starIc()} <b style="color:var(--ink)">${ru.rating}</b> · ${ru.rides} rides` : '<span class="pill p-live" style="height:22px">New member</span>'}</div></div>
+          <button class="iconbtn" style="background:var(--grey-bg)" data-a="go" data-v="thread/${tid}" aria-label="Message ${ru.first}">${ic('msg',18)}</button></div>
         <div class="dl" style="margin-top:6px">
-          <div class="dr"><span class="ib">${ic('pin',17)}</span><div><b class="small">${d.area}</b><small>${d.away}</small></div></div>
-          ${d.note ? `<div class="dr"><span class="ib">${ic('msg',17)}</span><div class="small muted">“${esc(d.note)}”</div></div>` : ''}
+          <div class="dr"><span class="ib">${ic('pin',17)}</span><div><b class="small">${pk[1]} am · ${pk[0]}</b><small>${q.repeat ? 'Every ' + r.days.join(', ') : dayLabel(q.day) + ' only'}</small></div></div>
+          ${q.note ? `<div class="dr"><span class="ib">${ic('msg',17)}</span><div class="small muted">“${esc(q.note)}”</div></div>` : ''}
         </div>
-        ${d.status === 'approved' ? `<div class="pill p-confirmed" style="margin-top:8px">${ic('check',13)} Approved · ${d.name.split(' ')[0]} has been notified</div>`
-          : `<div style="display:flex;gap:10px;margin-top:10px"><button class="btn btn-secondary btn-sm" data-a="decline" data-v="${d.id}">Decline</button><button class="btn btn-primary btn-sm" data-a="approve" data-v="${d.id}">Approve</button></div>`}
-      </div>`).join('') : emptyBlock('No requests yet', 'We’ll notify you when a student asks for a seat.')}
+        ${q.status === 'pending' ? `<div style="display:flex;gap:10px;margin-top:10px"><button class="btn btn-secondary btn-sm" data-a="decline" data-v="${q.id}">Decline</button><button class="btn btn-primary btn-sm" data-a="approve" data-v="${q.id}">Approve</button></div>`
+          : q.status === 'confirmed' ? `<div class="pill p-confirmed" style="margin-top:8px">${ic('check',13)} Confirmed · ${ru.first} has been notified</div>`
+          : q.status === 'completed' ? `<div class="pill p-done" style="margin-top:8px">${ic('check',13)} Completed${q.paid ? ' · paid' : ''}</div>`
+          : `<div class="pill p-cancel" style="margin-top:8px">Cancelled by ${ru.first}${q.late ? ' · late, AED ' + r.price + ' fee' : ''}</div>`}
+      </div>`; }).join('') : emptyBlock('No requests for ' + day, 'We’ll notify you when a student asks for a seat.', 'users')}
   </div></div>`;
 };
 
-screens.rate = () => {
-  const r = ride('lina');
+// ----- Rate & pay -----
+screens.rate = id => {
+  const q = reqById(id) || W.reqs.filter(x => x.rider === S.persona && x.status === 'confirmed').sort((a, b) => stepOf(b.ride, b.day) - stepOf(a.ride, a.day))[0];
+  if (!q) return `${hdr('Rate & pay')}<div class="content"><div class="pad">${emptyBlock('Nothing to rate yet')}</div></div>`;
+  const r = rideById(q.ride), d = USERS[r.driver], u = U();
   return `
   ${hdr('Trip complete')}
   <div class="content"><div class="pad" style="padding-bottom:20px;text-align:center">
     <div class="success" style="margin-top:18px">${ic('check',44)}</div>
     <h2 style="margin-top:20px">You’ve arrived at RIT Dubai</h2>
-    <p class="muted small" style="margin:6px 0 0">Wed 2 Dec · 7:00 → 8:52 am · with ${r.name}</p>
+    <p class="muted small" style="margin:6px 0 0">${dayLabel(q.day)} · ${r.pickups[q.pick][1]} → ${r.arr} am · with ${d.name}</p>
     <div class="card" style="text-align:left;margin-top:22px">
-      <div class="between"><b>Pay ${r.first}</b><div class="price"><span class="cur">AED</span>${r.price}</div></div>
-      <div class="seg" style="margin-top:14px">${['Cash','Bank transfer'].map(p => `<button class="${S.payBy === p ? 'on' : ''}" data-a="payBy" data-v="${p}">${ic(p === 'Cash' ? 'cash' : 'bank',18)} ${p}</button>`).join('')}</div>
-      <label class="check" style="margin-top:14px"><input type="checkbox" ${S.paid ? 'checked' : ''} data-a="paid"> I’ve paid ${r.first} AED ${r.price}</label>
+      <div class="between"><b>Pay ${d.first}</b><div class="price"><span class="cur">AED</span>${r.price}</div></div>
+      <div class="seg" style="margin-top:14px">${['Cash','Bank transfer'].map(p => `<button class="${u.payBy === p ? 'on' : ''}" data-a="payBy" data-v="${p}">${ic(p === 'Cash' ? 'cash' : 'bank',18)} ${p}</button>`).join('')}</div>
+      <label class="check" style="margin-top:14px"><input type="checkbox" ${u.paid ? 'checked' : ''} data-a="paid"> I’ve paid ${d.first} AED ${r.price}</label>
     </div>
     <div class="card" style="margin-top:12px">
-      <h3>How was your ride with ${r.first}?</h3>
-      <div class="stars" style="margin:14px 0">${[1,2,3,4,5].map(n => `<button class="${S.rating >= n ? 'on' : ''}" data-a="rate" data-v="${n}" aria-label="${n} star"><svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor">${I.star}</svg></button>`).join('')}</div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">${['On time','Safe driving','Friendly','Clean car'].map(t => `<button class="tagbtn ${S.tags.includes(t) ? 'on' : ''}" data-a="tag" data-v="${t}">${t}</button>`).join('')}</div>
+      <h3>How was your ride with ${d.first}?</h3>
+      <div class="stars" style="margin:14px 0">${[1,2,3,4,5].map(n => `<button class="${u.rating >= n ? 'on' : ''}" data-a="rate" data-v="${n}" aria-label="${n} star"><svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor">${I.star}</svg></button>`).join('')}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">${['On time','Safe driving','Friendly','Clean car'].map(t => `<button class="tagbtn ${u.tags.includes(t) ? 'on' : ''}" data-a="tag" data-v="${t}">${t}</button>`).join('')}</div>
     </div>
   </div></div>
-  <div class="sticky-cta"><button class="btn btn-primary" data-a="finishRate" ${S.rating ? '' : 'disabled'}>Done</button></div>`;
+  <div class="sticky-cta"><button class="btn btn-primary" data-a="finishRate" data-v="${q.id}" ${u.rating ? '' : 'disabled'}>Done</button></div>`;
 };
 
 screens.notifications = () => {
   const tone = t => ({green:'background:var(--green-bg);color:var(--green)', amber:'background:var(--amber-bg);color:var(--amber)', blue:'background:var(--blue-bg);color:var(--blue)', red:'background:var(--red-bg);color:var(--red)'}[t]);
+  const list = W.notifs[S.persona];
   return `
   ${hdr('Notifications', {right: unreadCount() ? '<button class="link small" data-a="readAll" style="padding-right:4px">Mark all read</button>' : ''})}
   <div class="content"><div class="pad" style="padding-bottom:20px">
-    ${S.notifs.length ? S.notifs.map(n => `<div class="notif ${n.unread ? 'unread' : ''}" data-a="openNotif" data-v="${n.id}">
+    ${list.length ? list.map(n => `<div class="notif ${n.unread ? 'unread' : ''}" data-a="openNotif" data-v="${n.id}">
       <div class="ni" style="${tone(n.tone)}">${ic(n.ic,20)}</div>
-      <div class="grow"><b class="small">${esc(n.t)}</b><div class="small muted">${esc(n.s)}</div></div><span class="cap">${n.at}</span></div>`).join('') : emptyBlock('You’re all caught up')}
+      <div class="grow"><b class="small">${esc(n.t)}</b><div class="small muted">${esc(n.s)}</div></div><span class="cap">${n.at}</span></div>`).join('') : emptyBlock('You’re all caught up', '', 'bell')}
   </div></div>`;
 };
 
 screens.profile = () => {
-  const p = me(), st = S.setup;
+  const p = ME(), pf = W.prefs[S.persona], tt = W.tt[S.persona];
+  const on = DAYS.filter(d => tt[d.k].on);
+  const earliest = on.length ? fmtT(on.map(d => tt[d.k].a).sort()[0]) : '';
   return `
   <div class="content has-tab">
     <div class="band" style="padding-bottom:66px">
@@ -1037,18 +1285,18 @@ screens.profile = () => {
       <div class="card lift tiles" style="padding:16px 8px">
         <div><b>${p.rides}</b><span>rides</span></div>
         <div><b>${p.rating}</b><span>rating</span></div>
-        <div><b>0</b><span>late cancels</span></div>
+        <div><b>${W.reqs.filter(q => q.rider === S.persona && q.late).length}</b><span>late cancels</span></div>
       </div>
       <div class="label">My commute</div>
       <div class="card" style="padding:2px 16px">
-        <button class="listrow" data-a="go" data-v="setup"><span class="ib">${ic('pin',18)}</span><div class="grow"><b class="small">${esc(st.area)}</b><div class="cap" style="font-size:12px">Home area</div></div>${ic('chev',18)}</button>
-        <button class="listrow" data-a="go" data-v="setup"><span class="ib">${ic('cal',18)}</span><div class="grow"><b class="small">${st.days.join(', ')} · ${st.arrive}–${st.leave}</b><div class="cap" style="font-size:12px">Timetable</div></div>${ic('chev',18)}</button>
-        ${S.persona === 'lina' ? `<button class="listrow" data-a="toast" data-v="Car details: White Toyota Corolla, 3 seats."><span class="ib">${ic('car',18)}</span><div class="grow"><b class="small">White Toyota Corolla</b><div class="cap" style="font-size:12px">Your car · 3 seats</div></div>${ic('chev',18)}</button>` : ''}
+        <button class="listrow" data-a="go" data-v="setup"><span class="ib">${ic('pin',18)}</span><div class="grow"><b class="small">${esc(pf.area)}</b><div class="cap" style="font-size:12px">Home area</div></div>${ic('chev',18)}</button>
+        <button class="listrow" data-a="go" data-v="setup"><span class="ib">${ic('cal',18)}</span><div class="grow"><b class="small">${on.map(d => d.k).join(', ') || 'No days set'}${earliest ? ' · from ' + earliest : ''}</b><div class="cap" style="font-size:12px">Timetable · set per day</div></div>${ic('chev',18)}</button>
+        ${USERS[S.persona].car ? `<button class="listrow" data-a="toast" data-v="Car details: ${USERS[S.persona].car}, 3 seats."><span class="ib">${ic('car',18)}</span><div class="grow"><b class="small">${USERS[S.persona].car}</b><div class="cap" style="font-size:12px">Your car · 3 seats</div></div>${ic('chev',18)}</button>` : ''}
       </div>
       <div class="label">Preferences</div>
       <div class="card" style="padding:2px 16px">
-        <div class="listrow" style="cursor:default"><span class="ib">${ic('user',18)}</span><div class="grow"><b class="small">Women-only rides</b></div><label class="toggle"><input type="checkbox" ${st.women ? 'checked' : ''} data-a="setupWomen"><span></span></label></div>
-        <div class="listrow" style="cursor:default"><span class="ib">${ic('clock',18)}</span><div class="grow"><b class="small">Cancellation notice I need</b></div><b class="small muted">${st.notice}</b></div>
+        <div class="listrow" style="cursor:default"><span class="ib">${ic('user',18)}</span><div class="grow"><b class="small">Women-only rides</b></div><label class="toggle"><input type="checkbox" ${pf.women ? 'checked' : ''} data-a="prefWomen"><span></span></label></div>
+        <div class="listrow" style="cursor:default"><span class="ib">${ic('clock',18)}</span><div class="grow"><b class="small">Cancellation notice I need</b></div><b class="small muted">${pf.notice}</b></div>
       </div>
       <div class="card" style="padding:2px 16px;margin-top:12px">
         <button class="listrow" disabled><span class="ib">${ic('help',18)}</span><div class="grow"><b class="small">Help &amp; support</b><div class="cap" style="font-size:12px">Coming soon</div></div></button>
@@ -1070,26 +1318,26 @@ function toast(msg){
   clearTimeout(toastT); toastT = setTimeout(() => el.innerHTML = '', 2600);
 }
 let bannerT;
-function banner(title, sub, route){
+function banner(title, sub, rt){
   const el = document.getElementById('toast');
-  el.innerHTML = `<div class="banner" data-a="go" data-v="${route}"><div class="appic">${ic('car',20)}</div><div class="grow"><b class="small">${esc(title)}</b><div class="small muted">${esc(sub)}</div></div><span class="cap">now</span></div>`;
+  el.innerHTML = `<div class="banner" data-a="openBanner" data-v="${rt}"><div class="appic">${ic('car',20)}</div><div class="grow"><b class="small">${esc(title)}</b><div class="small muted">${esc(sub)}</div></div><span class="cap">now</span></div>`;
   clearTimeout(bannerT); bannerT = setTimeout(() => el.innerHTML = '', 4200);
 }
-function requestSheet(id){ S._reqDraft = {id, pick:0, repeat:false, agree:false}; renderSheet(); }
+function requestSheet(id){ S.draft = {id, pick:0, repeat:false, agree:false}; renderSheet(); }
 function renderSheet(){
-  const d = S._reqDraft, r = ride(d.id);
-  const cutoff = r.notice === 4 ? '3:00 am' : '1:00 am';
+  const dr = S.draft, r = rideById(dr.id), d = USERS[r.driver], day = U().day;
+  const cutoff = cutoffText(r.pickups[dr.pick][1], r.notice, day);
   openSheet(`
-    <div class="row" style="margin-bottom:6px">${av(r, 'sm')}<div><h2>Request a seat</h2><div class="small muted">${r.name} · ${dayLabel(S.day)}</div></div></div>
+    <div class="row" style="margin-bottom:6px">${av(d, 'sm')}<div><h2>Request a seat</h2><div class="small muted">${d.name} · ${dayLabel(day)}</div></div></div>
     <div class="label">Pickup point</div>
-    ${[[r.pickup, r.dep], [r.pickup2, r.dep2]].map(([p, t], i) => `<label class="opt ${d.pick === i ? 'on' : ''}"><input type="radio" name="pk" ${d.pick === i ? 'checked' : ''} data-a="pick" data-v="${i}"><div class="grow"><b class="small">${p}</b><div class="cap" style="font-size:12px">${t} am</div></div></label>`).join('')}
-    <label class="check" style="margin:8px 0 4px"><input type="checkbox" ${d.repeat ? 'checked' : ''} data-a="repeatReq"> Ask for every ${S.day} this semester</label>
+    ${r.pickups.map(([p, t], i) => `<label class="opt ${dr.pick === i ? 'on' : ''}"><input type="radio" name="pk" ${dr.pick === i ? 'checked' : ''} data-a="pick" data-v="${i}"><div class="grow"><b class="small">${p}</b><div class="cap" style="font-size:12px">${t} am</div></div></label>`).join('')}
+    <label class="check" style="margin:8px 0 4px"><input type="checkbox" ${dr.repeat ? 'checked' : ''} data-a="repeatReq"> Ask for every ${day} this semester</label>
     <div class="label">Summary</div>
     <div class="sumrow"><span class="muted">Petrol share</span><b>AED ${r.price}</b></div>
     <div class="sumrow"><span class="muted">Pay</span><b>After the ride</b></div>
-    <div class="sumrow"><span class="muted">Free cancellation until</span><b>${cutoff}, ${dayLabel(S.day)}</b></div>
-    <label class="check" style="margin:16px 0;padding:12px;background:var(--grey-bg);border-radius:14px"><input type="checkbox" ${d.agree ? 'checked' : ''} data-a="agree"> I understand the ${r.notice}-hour cancellation rule and the AED ${r.price} late fee.</label>
-    <button class="btn btn-primary" data-a="sendRequest" ${d.agree ? '' : 'disabled'}>Send request</button>
+    <div class="sumrow"><span class="muted">Free cancellation until</span><b>${cutoff}</b></div>
+    <label class="check" style="margin:16px 0;padding:12px;background:var(--grey-bg);border-radius:14px"><input type="checkbox" ${dr.agree ? 'checked' : ''} data-a="agree"> I understand the ${r.notice}-hour cancellation rule and the AED ${r.price} late fee.</label>
+    <button class="btn btn-primary" data-a="sendRequest" ${dr.agree ? '' : 'disabled'}>Send request</button>
   `);
 }
 
@@ -1097,7 +1345,7 @@ function renderSheet(){
 let route = 'login';
 const stack = [];
 function initialRoute(){ const h = decodeURIComponent(location.hash.replace(/^#\/?/, '')); if (!h) return 'login'; return h.includes('/') ? h : h.replace('-', '/'); }
-function parse(){ const [name, arg] = route.split('/'); return {name, arg}; }
+function parse(){ const i = route.indexOf('/'); return i < 0 ? {name:route, arg:undefined} : {name:route.slice(0, i), arg:route.slice(i + 1)}; }
 function go(r){ closeOverlay(); if (r !== route){ stack.push(route); if (stack.length > 40) stack.shift(); route = r; } render(); }
 function goBack(){ closeOverlay(); route = stack.pop() || 'home'; render(); }
 let lastRoute = '';
@@ -1110,10 +1358,11 @@ function render(){
   app.innerHTML = fn(arg);
   const scr = document.getElementById('screen');
   scr.classList.toggle('dark-top', DARK_TOP.includes(name));
-  scr.classList.toggle('map-top', name === 'trip' && !['pending','cancelled'].includes(S.req[arg || activeRideId()]));
+  const tq = name === 'trip' ? (reqById(arg) || activeReq()) : null;
+  scr.classList.toggle('map-top', name === 'drive' || (name === 'trip' && tq && tq.status === 'confirmed'));
   const c = app.querySelector('.content');
   if (c && sc) c.scrollTop = sc;
-  if (name === 'chat' && c) c.scrollTop = c.scrollHeight;
+  if (name === 'thread' && c) c.scrollTop = c.scrollHeight;
   lastRoute = route;
   document.querySelectorAll('[data-demo="persona"]').forEach(b => b.classList.toggle('on', b.dataset.v === S.persona));
   if (name === 'verify') { const f = app.querySelector('[data-code="0"]'); if (f) setTimeout(() => f.focus({preventScroll:true}), 50); }
@@ -1124,13 +1373,14 @@ const A = {
   go: v => go(v),
   back: () => goBack(),
   toast: v => toast(v),
-  togglePw: () => { S.showPw = !S.showPw; render(); },
-  stay: (v, el) => { S.stay = el.checked; },
+  openBanner: v => { document.getElementById('toast').innerHTML = ''; W.notifs[S.persona].forEach(n => { if (n.route === v) n.unread = false; }); go(v); },
+  togglePw: () => { U().showPw = !U().showPw; render(); },
+  stay: (v, el) => { U().stay = el.checked; },
   login: () => {
     const em = document.getElementById('em').value.trim(), pw = document.getElementById('pw').value;
     const ok = /@[a-z0-9.-]+\.(edu|ac\.ae)$/i.test(em) && pw.length >= 6;
-    if (!ok){ S.loginError = true; render(); return; }
-    S.loginError = false; go('home');
+    if (!ok){ U().loginError = true; render(); return; }
+    U().loginError = false; go('home');
   },
   verify: () => {
     const code = [...document.querySelectorAll('[data-code]')].map(i => i.value).join('');
@@ -1138,79 +1388,82 @@ const A = {
     toast('Email verified. Welcome to Transit!'); go('setup');
   },
   resend: () => {},
-  setRole: v => { S.setup.role = v; render(); },
-  setupDay: v => { const d = S.setup.days; S.setup.days = d.includes(v) ? d.filter(x => x !== v) : [...d, v]; render(); },
-  setupWomen: (v, el) => { S.setup.women = el.checked; },
-  upload: () => { S.setup.uploaded = true; S.setup.days = ['Mon','Wed','Thu']; S.setup.arrive = '08:45'; S.setup.leave = '16:15'; toast('Timetable imported: Mon, Wed, Thu'); render(); },
-  finishSetup: () => { S.from = S.setup.area; toast('Commute saved'); go('home'); },
-  mode: v => { S.mode = v; render(); },
-  day: v => { S.day = v; render(); },
-  filter: v => { S.filters[v] = !S.filters[v]; render(); },
-  clearFilters: () => { S.filters = {arrive:false, women:false, price:false}; render(); },
-  pickArea: () => openSheet(`<h2>Pickup area</h2><p class="small muted" style="margin:4px 0 14px">Saved from your profile</p>${AREAS.map(a => `<label class="opt ${a === S.from ? 'on' : ''}"><input type="radio" name="ar" ${a === S.from ? 'checked' : ''} data-a="setFrom" data-v="${a}"><b class="small">${a}</b></label>`).join('')}`),
-  setFrom: v => { S.from = v; closeOverlay(); render(); },
-  policy: v => { const r = ride(v); openSheet(`<h2>Cancellation rule</h2><div class="dl" style="margin-top:10px">
-      <div class="dr"><span class="ib">${ic('check',18)}</span><div><b>More than ${r.notice} hours before pickup</b><small>Cancel for free. ${r.first} gets notified straight away.</small></div></div>
+  setRole: v => { W.prefs[S.persona].role = v; render(); },
+  ttOn: (v, el) => { W.tt[S.persona][v].on = el.checked; render(); },
+  prefWomen: (v, el) => { W.prefs[S.persona].women = el.checked; U().filters.women = el.checked; },
+  upload: () => { W.prefs[S.persona].uploaded = true; W.tt[S.persona] = TT_IMPORTED(); toast('Timetable imported: Mon–Thu, Fri off'); render(); },
+  finishSetup: () => { U().from = W.prefs[S.persona].area; U().offer.from = W.prefs[S.persona].area; toast('Commute saved'); go('home'); },
+  mode: v => { U().mode = v; render(); },
+  day: v => { U().day = v; render(); },
+  filter: v => { U().filters[v] = !U().filters[v]; render(); },
+  clearFilters: () => { U().filters = {arrive:false, women:false, price:false}; render(); },
+  pickArea: () => openSheet(`<h2>Pickup area</h2><p class="small muted" style="margin:4px 0 14px">Rides that pass through this area</p>${AREAS.map(a => `<label class="opt ${a === U().from ? 'on' : ''}"><input type="radio" name="ar" ${a === U().from ? 'checked' : ''} data-a="setFrom" data-v="${a}"><b class="small">${a}</b></label>`).join('')}`),
+  setFrom: v => { U().from = v; closeOverlay(); render(); },
+  policy: v => { const r = rideById(v), d = USERS[r.driver]; openSheet(`<h2>Cancellation rule</h2><div class="dl" style="margin-top:10px">
+      <div class="dr"><span class="ib">${ic('check',18)}</span><div><b>More than ${r.notice} hours before pickup</b><small>Cancel for free. ${d.first} gets notified straight away.</small></div></div>
       <div class="dr"><span class="ib" style="background:var(--amber-bg);color:var(--amber)">${ic('alert',18)}</span><div><b>Less than ${r.notice} hours before pickup</b><small>AED ${r.price} late fee, paid to the driver for the empty seat.</small></div></div>
       <div class="dr"><span class="ib">${ic('car',18)}</span><div><b>If the driver cancels late</b><small>Their rating shows the late cancel, and we suggest other rides on your route.</small></div></div></div>
       <button class="btn btn-secondary" style="margin-top:12px" data-a="closeOverlay">Got it</button>`); },
   closeOverlay: (v, el, ev) => { if (el.dataset.self && ev.target !== el) return; closeOverlay(); },
   request: v => requestSheet(v),
-  pick: v => { S._reqDraft.pick = +v; renderSheet(); },
-  repeatReq: (v, el) => { S._reqDraft.repeat = el.checked; },
-  agree: (v, el) => { S._reqDraft.agree = el.checked; renderSheet(); },
+  pick: v => { S.draft.pick = +v; renderSheet(); },
+  repeatReq: (v, el) => { S.draft.repeat = el.checked; },
+  agree: (v, el) => { S.draft.agree = el.checked; renderSheet(); },
   sendRequest: () => {
-    const id = S._reqDraft.id, r = ride(id);
-    S.req[id] = 'pending'; closeOverlay(); render();
-    toast(`Request sent to ${r.first}`);
-    S.notifs.unshift({id:Date.now(), ic:'send', tone:'amber', t:`Requested: seat with ${r.first}`, s:`${dayLabel(S.day)} · ${r.dep} am. Waiting for a reply.`, at:'now', unread:false});
-    setTimeout(() => accept(id), 9000);
+    const dr = S.draft, r = rideById(dr.id);
+    createRequest(dr.id, dr.pick, dr.repeat);
+    closeOverlay(); render();
+    toast(`Request sent to ${USERS[r.driver].first}`);
+    W.notifs[S.persona].unshift({id: ++W.nid, ic:'send', tone:'amber', t:`Requested: seat with ${USERS[r.driver].first}`, s:`${dayLabel(U().day)} · ${r.pickups[dr.pick][1]} am. Waiting for a reply.`, at:'now', unread:false});
   },
-  tripsTab: v => { S.tripsTab = v; render(); },
-  refreshEta: () => { S.etaFresh = true; render(); },
-  cancelTrip: v => { const r = ride(v); const late = S.step > 0; openDialog(`
+  msgDriver: v => { const r = rideById(v); go('thread/' + ensureThread(r.driver, S.persona, r.id)); },
+  findOther: v => { U().day = v; U().mode = 'find'; stack.length = 0; route = 'home'; render(); },
+  tripsTab: v => { U().tripsTab = v; render(); },
+  tripsRole: v => { U().mode = v; render(); },
+  refreshEta: () => { U().etaFresh = true; render(); },
+  cancelTrip: v => { const q = reqById(v), r = rideById(q.ride), d = USERS[r.driver]; const late = stepOf(r.id, q.day) > 0; openDialog(`
       <div class="success" style="width:64px;height:64px;background:var(--red-bg);color:var(--red);margin:0 0 14px">${ic('alert',28)}</div>
       <h2>Cancel this trip?</h2>
-      <p class="muted small" style="margin:8px 0 0">${late ? `It’s less than ${r.notice} hours before pickup, so a <b style="color:var(--ink)">AED ${r.price} late fee</b> applies.` : `You’re still more than ${r.notice} hours before pickup, so there’s no fee.`} ${r.first} will be notified.</p>
+      <p class="muted small" style="margin:8px 0 0">${late ? `It’s less than ${r.notice} hours before pickup, so a <b style="color:var(--ink)">AED ${r.price} late fee</b> applies.` : `You’re still more than ${r.notice} hours before pickup, so there’s no fee.`} ${d.first} will be notified.</p>
       <div class="btns"><button class="btn btn-secondary btn-sm" data-a="closeOverlay">Cancel</button><button class="btn btn-danger btn-sm" data-a="confirmCancel" data-v="${v}">Confirm</button></div>`); },
-  confirmCancel: v => { S.lateCancel = S.step > 0; S.req[v] = 'cancelled'; closeOverlay(); toast('Trip cancelled. Lina has been notified.'); render(); },
-  quick: v => sendChat(v),
-  send: () => { const i = document.getElementById('chatIn'); if (i.value.trim()) sendChat(i.value.trim()); },
-  offerDay: v => { const d = S.offer.days; S.offer.days = d.includes(v) ? d.filter(x => x !== v) : [...d, v]; render(); },
-  offerRet: (v, el) => { S.offer.ret = el.checked; render(); },
-  offerWomen: (v, el) => { S.offer.women = el.checked; },
-  seats: v => { S.offer.seats = Math.max(1, Math.min(4, S.offer.seats + (+v))); render(); },
+  confirmCancel: v => { const q = reqById(v); cancelRequest(v); closeOverlay(); toast(`Trip cancelled. ${USERS[rideById(q.ride).driver].first} has been notified.`); render(); },
+  quick: v => sendMsg(parse().arg, v),
+  send: () => { const i = document.getElementById('chatIn'); if (i && i.value.trim()) sendMsg(parse().arg, i.value.trim()); },
+  offerDay: v => { const o = U().offer; o.days = o.days.includes(v) ? o.days.filter(x => x !== v) : [...o.days, v]; render(); },
+  offerRet: (v, el) => { U().offer.ret = el.checked; render(); },
+  offerWomen: (v, el) => { U().offer.women = el.checked; },
+  seats: v => { const o = U().offer; o.seats = Math.max(1, Math.min(4, o.seats + (+v))); render(); },
   postRide: () => {
-    const o = S.offer;
+    const o = U().offer;
     if (!o.days.length || !/^\d+$/.test(o.price) || +o.price < 1){ o.error = true; render(); document.querySelector('.content').scrollTop = 0; return; }
     o.error = false;
-    S.posted = {from:o.from, days:[...o.days], dep:o.dep.replace(/^0/, ''), seats:o.seats, price:+o.price};
-    S.mode = 'offer'; toast('Ride posted. We’ll notify you about requests.'); go('home');
+    const dep = o.dep.replace(/^0/, ''), depMin = toMin(dep), pu = PICKUPS[o.from] || ['Main gate', 'Second stop'];
+    const me = USERS[S.persona];
+    const r = {id:'r' + (++W.nid), driver:S.persona, from:o.from, serves:[o.from, ...(NEAR[o.from] || [])], pickups:[[pu[0], dep], [pu[1], hm(depMin + 10)]], dep, arr:hm(depMin + 115), arrMin:depMin + 115, price:+o.price, seats:o.seats, booked:0, notice:parseInt(o.notice, 10), car:me.car || 'Your car', plate:me.plate || '', ret: o.ret ? fmtPm(toMin(o.retTime)) : 'no return trip', retMin: o.ret ? toMin(o.retTime) : 0, days:DAYS.map(d => d.k).filter(k => o.days.includes(k)), women:o.women, mutual:0, exp:me.exp || '1 yr driving'};
+    W.rides.push(r);
+    U().mode = 'offer'; toast('Ride posted. Students on your route can see it now.'); go('home');
+    setTimeout(() => { if (rideById(r.id) && leftOn(r, r.days[0]) > 0 && USERS.fatima) createRequest(r.id, 0, false, 'fatima', r.days[0], 'Hi! This fits my timetable perfectly.'); }, 8000);
   },
-  approve: v => { const d = S.dreqs.find(x => x.id === v); d.status = 'approved'; toast(`${d.name.split(' ')[0]} approved`); render(); },
-  decline: v => { const d = S.dreqs.find(x => x.id === v); d.status = 'declined'; toast('Request declined'); render(); },
-  payBy: v => { S.payBy = v; render(); },
-  paid: (v, el) => { S.paid = el.checked; },
-  rate: v => { S.rating = +v; render(); },
-  tag: v => { S.tags = S.tags.includes(v) ? S.tags.filter(t => t !== v) : [...S.tags, v]; render(); },
-  finishRate: () => { S.req.lina = 'completed'; S.tripsTab = 'past'; toast('Thanks! Your trip is saved in Past trips.'); go('home'); },
-  readAll: () => { S.notifs.forEach(n => n.unread = false); render(); },
-  openNotif: v => { const n = S.notifs.find(x => String(x.id) === v); if (n){ n.unread = false; if (n.route){ go(n.route); return; } } render(); },
-  logout: () => { S.loginError = false; go('login'); }
+  openReqDay: v => { const [rid, dk] = v.split('~'); U().reqDay = dk; go('requests/' + rid); },
+  reqDay: v => { U().reqDay = v; render(); },
+  approve: v => { const q = reqById(v); if (decide(v, true)) toast(`${USERS[q.rider].first} approved and notified`); },
+  decline: v => { const q = reqById(v); if (decide(v, false)) toast(`Request declined. ${USERS[q.rider].first} has been notified.`); },
+  driveStep: v => { const [rid, dk] = v.split('~'); advanceTrip(rid, dk); const s = stepOf(rid, dk); toast(['', 'Riders told you’re leaving soon', 'Riders can see you on the map', 'Riders marked as picked up', 'Trip complete. Riders asked to rate and pay'][s]); },
+  payBy: v => { U().payBy = v; render(); },
+  paid: (v, el) => { U().paid = el.checked; },
+  rate: v => { U().rating = +v; render(); },
+  tag: v => { const u = U(); u.tags = u.tags.includes(v) ? u.tags.filter(t => t !== v) : [...u.tags, v]; render(); },
+  finishRate: v => {
+    const q = reqById(v), r = rideById(q.ride), u = U();
+    q.status = 'completed'; q.paid = u.paid; q.rating = u.rating; q.payBy = u.payBy;
+    notify(r.driver, {ic:'wallet', tone:'green', t:`${ME().first} rated your ride ★${q.rating}`, s: q.paid ? `Marked AED ${r.price} as paid (${q.payBy.toLowerCase()})` : 'Payment not marked yet', route:`drive/${r.id}~${q.day}`});
+    u.rating = 0; u.tags = []; u.paid = false; u.tripsTab = 'past';
+    toast('Thanks! Your trip is saved in Past trips.'); stack.length = 0; route = 'home'; render();
+  },
+  readAll: () => { W.notifs[S.persona].forEach(n => n.unread = false); render(); },
+  openNotif: v => { const n = W.notifs[S.persona].find(x => String(x.id) === v); if (n){ n.unread = false; if (n.route){ go(n.route); return; } } render(); },
+  logout: () => { U().loginError = false; go('login'); }
 };
-function sendChat(text){
-  S.chat.push({who:'me', t:text, at:'now'}); render();
-  setTimeout(() => { S.chat.push({who:'them', t: /late/i.test(text) ? 'No problem, I’ll wait 5 min.' : 'Perfect, see you there!', at:'now'}); if (parse().name === 'chat') render(); }, 1400);
-}
-function accept(id){
-  if (S.req[id] !== 'pending') return;
-  const r = ride(id);
-  S.req[id] = 'confirmed'; S.tripsTab = 'upcoming';
-  S.notifs.unshift({id:Date.now(), ic:'check', tone:'green', t:`${r.first} accepted your request`, s:`${dayLabel(S.day)} · ${r.dep} am from ${r.pickup}`, at:'now', unread:true, route:`trip/${id}`});
-  banner(`${r.first} accepted your request`, `${dayLabel(S.day)} · pickup ${r.dep} am`, `trip/${id}`);
-  render();
-}
-const stepMsgs = [null, ['Lina is getting ready','She leaves home in about 10 minutes.'], ['Lina is on the way','About 12 minutes to your pickup point.'], ['You’re on board','Arriving at RIT Dubai around 8:55.'], ['You’ve arrived','Rate your trip and pay Lina AED 10.']];
 
 document.addEventListener('click', ev => {
   const d = ev.target.closest('[data-demo]');
@@ -1225,71 +1478,91 @@ document.addEventListener('click', ev => {
 });
 document.addEventListener('input', ev => {
   const el = ev.target;
-  if (el.dataset.in){ const [o, k] = el.dataset.in.split('.'); S[o][k] = el.value; if (el.tagName === 'SELECT') render(); }
+  if (el.dataset.in){ const [o, k] = el.dataset.in.split('.'); U()[o][k] = el.value; if (el.tagName === 'SELECT') render(); }
+  if (el.dataset.tt){ const [dk, k] = el.dataset.tt.split('.'); W.tt[S.persona][dk][k] = el.value; render(); }
+  if (el.dataset.pref){ W.prefs[S.persona][el.dataset.pref] = el.value; render(); }
   if (el.dataset.code !== undefined && el.value){ const n = document.querySelector(`[data-code="${+el.dataset.code + 1}"]`); if (n) n.focus(); el.style.borderColor = ''; }
 });
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'chatIn') A.send(); });
 
 // ---------- Presenter controls ----------
+function viewAs(p, rt = 'home'){
+  S.persona = p; stack.length = 0; route = rt; closeOverlay(); render();
+  const n = W.notifs[p].find(x => x.unread);
+  if (n) banner(n.t, n.s, n.route || 'notifications'); else toast(`Now viewing as ${USERS[p].first}`);
+}
+function saraLinaReq(){ return W.reqs.filter(q => q.rider === 'sara' && q.ride === 'lina' && ['pending','confirmed'].includes(q.status)).sort((a, b) => b.ts - a.ts)[0]; }
+function ensureSaraConfirmed(){
+  let q = saraLinaReq();
+  if (!q){ const keep = S.persona; S.persona = 'sara'; q = createRequest('lina', 0, false, 'sara', 'Wed'); S.persona = keep; }
+  if (q.status === 'pending'){ const keep = S.persona; S.persona = 'lina'; decide(q.id, true, true); S.persona = keep; }
+  return q;
+}
 function demo(kind, v){
-  if (kind === 'persona'){ S = freshState(v); stack.length = 0; go('home'); toast(`Now viewing as ${PERSONAS[v].first}`); }
+  if (kind === 'persona'){ viewAs(v); return; }
   if (kind === 'go'){
-    if (v === 'trip'){ if (S.persona === 'lina'){ S = freshState('sara'); } if (!S.req.lina || S.req.lina === 'cancelled' || S.req.lina === 'completed') S.req.lina = 'confirmed'; go('trip/lina'); return; }
-    if (v === 'requests' && S.persona !== 'lina'){ S = freshState('lina'); }
-    if (v === 'rate' && S.persona === 'lina'){ S = freshState('sara'); }
-    go(v);
+    if (v === 'trip'){ const q = ensureSaraConfirmed(); viewAs('sara', 'trip/' + q.id); return; }
+    if (v === 'rate'){ const q = ensureSaraConfirmed(); W.trip[`lina~${q.day}`] = 4; viewAs('sara', 'rate/' + q.id); return; }
+    if (v === 'requests' || v === 'offer'){ if (S.persona !== 'lina') viewAs('lina', v === 'requests' ? 'requests/lina' : 'offer'); else go(v === 'requests' ? 'requests/lina' : 'offer'); return; }
+    if (v === 'ride/lina' && S.persona !== 'sara'){ viewAs('sara', 'ride/lina'); return; }
+    go(v); return;
   }
   if (kind === 'accept'){
-    // Always works: accept a pending request, or create one for Lina's ride first.
-    if (S.persona === 'lina'){ S = freshState('sara'); stack.length = 0; route = 'home'; }
-    let id = Object.keys(S.req).find(k => S.req[k] === 'pending');
-    if (!id){
-      if (S.req.lina === 'confirmed'){ toast('Lina already accepted. Opening the trip.'); go('trip/lina'); return; }
-      id = 'lina'; S.req.lina = 'pending'; S.step = 0;
-      S.notifs.unshift({id:Date.now(), ic:'send', tone:'amber', t:'Requested: seat with Lina', s:`${dayLabel(S.day)} · 7:00 am. Waiting for a reply.`, at:'now', unread:false});
-    }
-    accept(id); go('trip/' + id);
+    let q = saraLinaReq();
+    if (q && q.status === 'confirmed'){ toast('Lina already accepted Sara’s request.'); if (S.persona === 'sara') go('trip/' + q.id); return; }
+    if (!q){ const keep = S.persona; S.persona = 'sara'; q = createRequest('lina', 0, false, 'sara', 'Wed'); S.persona = keep; }
+    const keep = S.persona; S.persona = 'lina'; const ok = decide(q.id, true, true); S.persona = keep;
+    if (!ok){ toast('Lina’s car is full that day.'); return; }
+    notify('sara', {ic:'check', tone:'green', t:'Lina accepted your request', s:`${dayLabel(q.day)} · ${rideById('lina').pickups[q.pick][1]} am from ${rideById('lina').pickups[q.pick][0]}`, route:`trip/${q.id}`});
+    if (S.persona === 'sara') go('trip/' + q.id); else { toast('You approved Sara. She has been notified.'); render(); }
+    return;
   }
-  if (kind === 'advance'){
-    if (S.persona === 'lina') S = freshState('sara');
-    if (!S.req.lina || S.req.lina === 'pending' || S.req.lina === 'cancelled') S.req.lina = 'confirmed';
-    S.step = Math.min(4, S.step + 1); S.etaFresh = false;
-    const m = stepMsgs[S.step];
-    if (parse().name !== 'trip') go('trip/lina'); else render();
-    if (m) banner(m[0], m[1], S.step === 4 ? 'rate' : 'trip/lina');
-  }
-  if (kind === 'reset'){ S = freshState(S.persona); stack.length = 0; go('login'); toast('Prototype reset'); }
+  if (kind === 'advance'){ const q = ensureSaraConfirmed(); advanceTrip('lina', q.day); if (S.persona === 'sara' && parse().name !== 'trip') go('trip/' + q.id); return; }
+  if (kind === 'npc'){ const r = rideById('lina'); const day = 'Thu'; if (leftOn(r, day) <= 0){ toast('Lina’s car is full on Thursday.'); return; } createRequest('lina', 0, false, 'fatima', day, 'Hi! I have an 8:30 lab on Thursday, could I join?'); if (S.persona !== 'lina') toast('Fatima asked Lina for a seat. Switch to Lina to see it.'); render(); return; }
+  if (kind === 'reset'){ resetAll(S.persona); stack.length = 0; route = 'login'; closeOverlay(); render(); toast('Prototype reset'); }
 }
 
 // ---------- Presets for screenshots: ?preset=name ----------
 (function presets(){
   const p = new URLSearchParams(location.search).get('preset');
   if (!p) { route = initialRoute(); render(); return; }
+  const asLina = () => { S.persona = 'lina'; };
+  const saraPending = () => { S.persona = 'sara'; return createRequest('lina', 0, false, 'sara', 'Wed'); };
+  const saraConfirmed = () => { const q = saraPending(); decide(q.id, true, true); return q; };
   const P = {
-    'login-error': () => { S.loginError = true; return 'login'; },
-    'home-empty': () => { S.day = 'Fri'; return 'home'; },
-    'home-women': () => { S.filters.women = true; return 'home'; },
-    'home-confirmed': () => { S.req.lina = 'confirmed'; return 'home'; },
-    'request-sheet': () => { setTimeout(() => { requestSheet('lina'); S._reqDraft.agree = true; renderSheet(); }, 30); return 'ride/lina'; },
-    'pending': () => { S.req.lina = 'pending'; return 'ride/lina'; },
-    'trips': () => { S.req.lina = 'confirmed'; return 'trips'; },
-    'trip-confirmed': () => { S.req.lina = 'confirmed'; return 'trip/lina'; },
-    'trip-live': () => { S.req.lina = 'confirmed'; S.step = 2; return 'trip/lina'; },
-    'trip-arrived': () => { S.req.lina = 'confirmed'; S.step = 4; return 'trip/lina'; },
-    'cancel-dialog': () => { S.req.lina = 'confirmed'; S.step = 1; setTimeout(() => A.cancelTrip('lina'), 30); return 'trip/lina'; },
-    'chat': () => { S.req.lina = 'confirmed'; S.chat.push({who:'me', t:'Great, I’ll be there by 6:55.', at:'Tue 9:15 pm'}); S.chat.push({who:'them', t:'Perfect, see you there!', at:'Tue 9:16 pm'}); return 'chat'; },
-    'offer-error': () => { S.offer.days = []; S.offer.error = true; return 'offer'; },
-    'lina-home': () => { S = freshState('lina'); return 'home'; },
-    'lina-requests': () => { S = freshState('lina'); return 'requests'; },
-    'lina-approved': () => { S = freshState('lina'); S.dreqs[0].status = 'approved'; return 'requests'; },
-    'rate': () => { S.req.lina = 'confirmed'; S.rating = 5; S.tags = ['On time','Safe driving']; S.paid = true; return 'rate'; },
-    'notifs': () => { S.req.lina = 'confirmed'; S.notifs.unshift({id:3, ic:'check', tone:'green', t:'Lina accepted your request', s:'Wed 2 Dec · 7:00 am from Al Nahda Park gate', at:'2m', unread:true, route:'trip/lina'}, {id:4, ic:'send', tone:'amber', t:'Requested: seat with Lina', s:'Wed 2 Dec · 7:00 am. Waiting for a reply.', at:'1h', unread:false}); return 'notifications'; },
-    'sara-offer': () => { S.mode = 'offer'; return 'home'; },
-    'setup-uploaded': () => { S.setup.uploaded = true; S.setup.days = ['Mon','Wed','Thu']; return 'setup'; }
+    'login-error': () => { U().loginError = true; return 'login'; },
+    'home-empty': () => { U().day = 'Fri'; return 'home'; },
+    'home-women': () => { U().filters.women = true; return 'home'; },
+    'home-confirmed': () => { saraConfirmed(); return 'home'; },
+    'request-sheet': () => { setTimeout(() => { requestSheet('lina'); S.draft.agree = true; renderSheet(); }, 30); return 'ride/lina'; },
+    'pending': () => { saraPending(); return 'ride/lina'; },
+    'declined': () => { const q = saraPending(); decide(q.id, false, true); return 'trip/' + q.id; },
+    'trips': () => { saraConfirmed(); return 'trips'; },
+    'trip-confirmed': () => 'trip/' + saraConfirmed().id,
+    'trip-live': () => { const q = saraConfirmed(); W.trip['lina~Wed'] = 2; return 'trip/' + q.id; },
+    'trip-arrived': () => { const q = saraConfirmed(); W.trip['lina~Wed'] = 4; return 'trip/' + q.id; },
+    'cancel-dialog': () => { const q = saraConfirmed(); W.trip['lina~Wed'] = 1; setTimeout(() => A.cancelTrip(q.id), 30); return 'trip/' + q.id; },
+    'chat': () => { saraConfirmed(); const t = W.chats['lina~sara']; t.msgs.push({from:'lina', t:'Hi Sara! I’ll be at the Al Nahda Park gate at 7:00 sharp.', at:'Tue 9:12 pm'}, {from:'sara', t:'Great, I’ll be there by 6:55.', at:'Tue 9:15 pm'}, {from:'lina', t:'Perfect, see you there!', at:'Tue 9:16 pm'}); return 'thread/lina~sara'; },
+    'inbox': () => { saraConfirmed(); W.chats['lina~sara'].msgs.push({from:'lina', t:'See you at 7!', at:'9:16 pm'}); W.chats['lina~sara'].unread.sara = 1; return 'chat'; },
+    'offer-error': () => { asLina(); U().offer.days = []; U().offer.error = true; return 'offer'; },
+    'offer': () => { asLina(); return 'offer'; },
+    'setup': () => 'setup',
+    'lina-home': () => { saraPending(); asLina(); return 'home'; },
+    'lina-requests': () => { saraPending(); asLina(); return 'requests/lina'; },
+    'lina-approved': () => { const q = saraPending(); asLina(); decide(q.id, true, true); return 'requests/lina'; },
+    'lina-drive': () => { saraConfirmed(); asLina(); W.trip['lina~Wed'] = 2; return 'drive/lina~Wed'; },
+    'lina-inbox': () => { asLina(); return 'chat'; },
+    'lina-trips': () => { saraConfirmed(); asLina(); return 'trips'; },
+    'rate': () => { const q = saraConfirmed(); W.trip['lina~Wed'] = 4; U().rating = 5; U().tags = ['On time','Safe driving']; U().paid = true; return 'rate/' + q.id; },
+    'notifs': () => { const q = saraConfirmed(); notify('sara', {ic:'check', tone:'green', t:'Lina accepted your request', s:'Wed 2 Dec · 7:00 am from Al Nahda Park gate', route:'trip/' + q.id}); document.getElementById('toast').innerHTML = ''; return 'notifications'; },
+    'sara-offer': () => { U().mode = 'offer'; return 'home'; },
+    'ajman': () => { U().from = 'Ajman Downtown'; return 'home'; }
   };
   const r0 = (P[p] || (() => p))();
   route = r0; render();
+  if (p !== 'notifs') setTimeout(() => { if (!/request-sheet|cancel-dialog/.test(p)) document.getElementById('toast').innerHTML = ''; }, 10);
 })();
+
 </script>
 </body>
 </html>
